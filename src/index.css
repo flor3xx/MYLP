@@ -1,10 +1,1 @@
-/* Font families are declared once in index.html (all four selectable faces).
-   Order matters: tokens -> base -> shared components -> areas. */
-
-@import "./styles/tokens.css";
 @import "./styles/base.css";
-@import "./styles/components.css";
-@import "./styles/nav.css";
-@import "./styles/hero.css";
-@import "./styles/sections.css";
-@import "./styles/customizer.css";

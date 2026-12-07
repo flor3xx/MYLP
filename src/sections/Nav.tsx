@@ -1,70 +1,33 @@
-import { useEffect, useMemo, useState } from "react"
-import { MAILTO } from "../data/content"
-import { usePreferences } from "../app/usePreferences"
-import { t } from "../data/translations"
-import { navUi } from "../data/copy/nav"
+import { useMemo } from "react"
+import { setLanguage } from "../app/language"
+import type { Language, Translation } from "../data/translations"
 import { useScrollSpy } from "../hooks/useScrollSpy"
-import NavMobileMenu from "../components/NavMobileMenu"
 
-export default function Nav() {
-  const { preferences } = usePreferences()
-  const copy = t(preferences.language)
-  const ui = navUi[preferences.language]
-  const [scrolled, setScrolled] = useState(false)
-
-  const sectionIds = useMemo(
-    () => copy.nav.links.map((link) => link.href.replace("#", "")),
-    [copy.nav.links],
-  )
-  const activeId = useScrollSpy(sectionIds)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+export default function Nav({ copy, language }: { copy: Translation; language: Language }) {
+  const ids = useMemo(() => copy.nav.links.map((link) => link.href.slice(1)), [copy.nav.links])
+  const activeId = useScrollSpy(ids)
 
   return (
-    <header className={`nav${scrolled ? " nav--scrolled" : ""}`}>
-      <div className="nav__inner container">
+    <header className="nav">
+      <div className="wrap nav__inner">
         <a className="nav__brand" href="#top">
-          <span className="nav__wordmark">nicolò florean</span>
-          <span className="nav__role">{ui.role}</span>
+          Nicolò Florean
         </a>
-
         <nav className="nav__links" aria-label={copy.nav.ariaLabel}>
-          {copy.nav.links.map((link) => {
-            const isCurrent = activeId === link.href.slice(1)
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={isCurrent ? "location" : undefined}
-              >
-                {link.label}
-              </a>
-            )
-          })}
+          {copy.nav.links.map((link) => (
+            <a key={link.href} href={link.href} aria-current={activeId === link.href.slice(1) ? "location" : undefined}>
+              {link.label}
+            </a>
+          ))}
         </nav>
-
-        <div className="nav__actions">
-          <span className="nav__availability">
-            <span className="nav__dot" aria-hidden="true" />
-            {copy.nav.availability}
-          </span>
-          <a className="nav__cta" href={MAILTO}>
-            {copy.nav.contactCta}
-            <span aria-hidden="true">↗</span>
-          </a>
-          <NavMobileMenu
-            links={copy.nav.links}
-            availability={copy.nav.availability}
-            contactCta={copy.nav.contactCta}
-            ui={ui}
-            activeId={activeId}
-          />
-        </div>
+        <button
+          type="button"
+          className="nav__lang"
+          onClick={() => setLanguage(language === "it" ? "en" : "it")}
+          aria-label={copy.nav.languageToggle}
+        >
+          <span aria-current={language === "it"}>IT</span> / <span aria-current={language === "en"}>EN</span>
+        </button>
       </div>
     </header>
   )

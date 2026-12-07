@@ -1,5 +1,14 @@
 # Design
 
+> **Status on `redesign-3d`:** the contact-sheet direction below is superseded and
+> kept only as history. The new visual direction is not chosen yet; the page ships
+> neutral placeholder styling (`src/styles/base.css`). Decisions already taken:
+> scroll-driven 3D scenes (three + R3F + drei, lazy-loaded) in five acts
+> (`#top`, `#cosa-faccio`, `#progetti`, `#metodo`, `#contatti`), GSAP ScrollTrigger +
+> Lenis for scroll, poster + CSS fallback on weak devices and under reduced motion,
+> Vercel Web Analytics, a real projects section. The customizer and its preferences
+> were removed, so every section below that mentions them no longer applies.
+
 Direction: **the contact sheet** — the page reads as an archive of small specimen
 frames in strict rows, with one display statement and one committed accent. Nothing
 is "featured" as client work, because no client work can be claimed: the frames are
@@ -138,7 +147,9 @@ recomposes the visuals too. They are diagrams, never screenshots or client work.
 
 ## Motion
 
-Token-driven, CSS only.
+Historical (contact sheet): token-driven, CSS only. On `redesign-3d` scroll motion
+uses GSAP ScrollTrigger + Lenis and the 3D scenes; CSS handles entrances and the
+fallback mode.
 
 | Token | Default | `calm` | `expressive` |
 | --- | --- | --- | --- |
@@ -220,8 +231,7 @@ through `src/assets/profile.ts`. `data-image-treatment` filters every `<img>`:
   by scrolling.
 - Specimen frames carry `aria-label` on a plain `div` (no role), so the label is not
   reliably exposed to assistive tech; the visible chrome text carries the meaning.
-- No 3D scene ships. The "3D & motion" service is described in copy and demonstrated
-  through CSS motion only.
+- 3D scenes ship on `redesign-3d` (see the status note at the top).
 
 ## Deliberate deviations from the generic house rules
 
