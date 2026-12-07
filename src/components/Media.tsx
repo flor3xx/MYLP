@@ -2,13 +2,12 @@ import { useEffect, useRef } from "react"
 import type { Project } from "../data/translations"
 
 /** Fallback-mode still. Hides itself if the file is not there yet instead of showing a broken icon. */
-export function Poster({ src, eager = false }: { src: string; eager?: boolean }) {
+export function Poster({ src, label }: { src: string; label: string }) {
   return (
     <img
-      className="poster"
       src={src}
-      alt=""
-      loading={eager ? "eager" : "lazy"}
+      alt={label}
+      loading="lazy"
       decoding="async"
       onError={(e) => {
         e.currentTarget.hidden = true
@@ -37,9 +36,9 @@ export function ProjectVideo({ media, label }: { media: Project["media"]; label:
   }, [])
 
   return (
-    <video ref={ref} className="poster" muted playsInline loop preload="none" poster={media.poster} aria-label={label}>
-      <source src={media.webm} type="video/webm" />
+    <video ref={ref} muted playsInline loop preload="none" poster={media.poster} aria-label={label}>
       <source src={media.mp4} type="video/mp4" />
+      <source src={media.webm} type="video/webm" />
     </video>
   )
 }

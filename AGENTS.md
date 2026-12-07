@@ -6,12 +6,11 @@
   websites, web apps, and 3D & motion work. Branch `redesign-3d` turns it into a
   scroll-driven 3D page with a small portfolio of real projects.
 - Stack: **Vite 8 + React 19 + TypeScript 6**, `oxlint`, plain CSS. 3D: `three`,
-  `@react-three/fiber`, `@react-three/drei`. Scroll/motion: `gsap` + `ScrollTrigger`
-  (`@gsap/react`), `lenis`. Analytics: `@vercel/analytics`. No router, backend, or CMS.
+  `@react-three/fiber`, `@react-three/drei`. Smooth scroll: `lenis` (3D path only). Analytics: `@vercel/analytics`. No router, backend, or CMS.
 - Five acts as sections with ids: `#top` Hero, `#cosa-faccio` Services, `#progetti`
   Projects, `#metodo` Method, `#contatti` Contact.
-- Visual direction is **not chosen yet**: `src/styles/base.css` is neutral placeholder
-  styling. The old customizer / preferences system was removed.
+- Visual direction: **B v2 "Esploso tecnico notturno"** (`docs/design-direction-B.md`),
+  tokens and type in `src/styles/base.css`.
 - Deploy target is **Vercel**, configured entirely by `vercel.json`.
 
 ## Commands
@@ -31,30 +30,28 @@ npm run preview   # serves the production build locally
 ## Architecture
 
 - `src/App.tsx`: reads language (`src/app/language.ts`, a `useSyncExternalStore`
-  module store persisted in `localStorage` `mylp-language`), capabilities, Lenis,
-  section progress and tilt; renders Nav + five sections + `<Analytics />`; mounts the
-  lazy `three/Experience` chunk after idle, only in `full3d` mode.
+  module store persisted in `localStorage` `mylp-language`) and capabilities; renders
+  Nav + five sections + `<Analytics />`; mounts the lazy `three/Experience` chunk after
+  idle, only in `full3d` mode.
 - `src/app/useCapabilities.ts`: `{ webgl, reducedMotion, lowPower, mode }`, where
   `mode = full3d` only with WebGL, no reduced motion, and no low-power hint
-  (`deviceMemory <= 4`, `hardwareConcurrency <= 4`, `saveData`). `?mode=full3d|fallback`
-  forces a path for QA.
-- `src/app/scroll.ts`: `useSmoothScroll` (Lenis driven by the GSAP ticker, off under
-  reduced motion) and `useSectionProgress`, which creates one ScrollTrigger per
-  `[data-progress="key"]` element and writes 0..1 into the plain object
-  `sectionProgress[key]` (0 = element top at viewport bottom, 1 = bottom at viewport
-  top). Scenes read it inside `useFrame`; no React state per frame.
-- `src/hooks/useGyroTilt.ts`: writes `tiltTarget` (-1..1) from mouse (fine pointer) or
-  `deviceorientation`; on iOS the hero shows an "Attiva movimento" button that calls
-  `requestPermission()`.
-- `src/three/`: `Experience` (fixed `<Canvas>`, `dpr [1, 1.75]`, frameloop `never`
-  while the tab is hidden, tilt group, one `Act` per progress key), `Model` (HEAD
-  check + `useGLTF(url, false, true)` with meshopt; missing or broken GLB falls back to
-  a procedural placeholder with the same mesh names), `PhoneScene`, `BookScene`,
-  `RuneScene`. Expected mesh names: phone `glass screen frame board battery back`;
-  book `cover_front cover_back spine pages_0..5` (origins on spine); rune
-  `shard_00..` + `core` (origins at shard centers).
-- Fallback mode: no Canvas; sections show `/media/<slug>-poster.jpg` (hero
-  `/media/hero-poster.jpg`) with CSS-only transitions. In `full3d` project media is a
+  (`saveData`, `deviceMemory <= 2`, `hardwareConcurrency <= 2`; 4-core phones get 3D).
+  `?mode=full3d|fallback` forces a path for QA.
+- Layout slots: every 3D object has a `[data-slot]` element (`hero`, `services`,
+  `luciomior`, `arcanorda`) that reserves its room in the page. `three/stage.ts`
+  measures slot rects on resize only, and each frame places the object into its slot
+  (one fixed camera, objects move), derives scroll progress from the slot position, and
+  writes the HTML callouts (dot, leader line, label) by transform. No React state per frame.
+- `src/three/`: `Experience` (fixed `<Canvas flat>`, `dpr [1, 1.75]`, Lenis, callout
+  overlay), `look.ts` (GLB materials replaced by name with the night-drawing look plus
+  `EdgesGeometry` outlines), `Model` (HEAD check + `useGLTF(url, false, true)` with
+  meshopt; procedural placeholder on failure), `PhoneScene` (hero copy assembles once on
+  load, then explodes on scroll; a second copy explodes under the services title),
+  `BookScene`, `RuneScene`.
+- Fallback mode: no Canvas, no Lenis; the hero shows `/media/hero-poster.webp` (a capture
+  of the exploded 3D phone: run the dev server, open `/?mode=full3d&poster` at 1440x900,
+  screenshot the hero slot with a transparent background) with static CSS callouts whose
+  anchors live in `components/Callouts.tsx`; project devices show the posters. In `full3d` project media is a
   muted looping `<video preload="none">` that plays only while in view.
 - Copy: one module per area in `src/data/copy/` (`nav`, `hero`, `services`,
   `projects`, `method`, `contact`), typed by `copy/types.ts`, aggregated by
@@ -66,10 +63,14 @@ npm run preview   # serves the production build locally
 
 ## Design rules
 
-- Visual direction pending. Keep placeholder styling neutral until it is chosen.
+- Cyan only for callout lines/dots, step numbers, the email and the primary CTA.
+- Sentence case, no uppercase eyebrows, no arrows in buttons, no glows or gradients,
+  no per-section entrance animations: the only orchestrated motion is the hero phone
+  assembling on load; everything else is scroll-driven.
 - three / R3F / drei must stay in the lazy chunk; never import them from a module
   the initial bundle reaches.
 - Respect `prefers-reduced-motion`: no Lenis, no 3D scene, content stays visible.
+- Project videos (`public/media/<slug>.mp4|webm`) are 390x844 phone captures.
 - No emoji, no fake dashboards, no logo walls, no invented numbers or social proof.
 
 ## Constraints
@@ -78,7 +79,7 @@ npm run preview   # serves the production build locally
   performance figures. The only projects are the two confirmed by Nicolò, in
   `src/data/copy/projects.ts` (Lucio Mior, Arcanorda).
 - Keep the page bilingual (IT/EN) and keep real links only.
-- 3D models, scroll animation (GSAP/Lenis) and Vercel Web Analytics are allowed.
+- 3D models, smooth scroll (Lenis) and Vercel Web Analytics are allowed.
   Do not add other third-party scripts. Do not add SPA rewrites to `vercel.json`.
 - Keep the site fast and accessible: the 3D path degrades to posters on weak devices.
 

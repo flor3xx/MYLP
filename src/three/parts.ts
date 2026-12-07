@@ -23,11 +23,3 @@ export function parts(root: Object3D, names: readonly string[]): Part[] {
     return object ? [{ object, rest: object.position.clone() }] : []
   })
 }
-
-export function partsByPrefix(root: Object3D, prefix: string): Part[] {
-  const found: Part[] = []
-  root.traverse((o) => {
-    if (o.name.startsWith(prefix)) found.push({ object: o, rest: o.position.clone() })
-  })
-  return found
-}

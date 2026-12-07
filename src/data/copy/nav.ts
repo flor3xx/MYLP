@@ -6,7 +6,6 @@ export const nav: Record<Language, Translation["nav"]> = {
       { label: "Cosa faccio", href: "#cosa-faccio" },
       { label: "Progetti", href: "#progetti" },
       { label: "Metodo", href: "#metodo" },
-      { label: "Contatti", href: "#contatti" },
     ],
     ariaLabel: "Sezioni della pagina",
     languageToggle: "Switch to English",
@@ -16,7 +15,6 @@ export const nav: Record<Language, Translation["nav"]> = {
       { label: "What I do", href: "#cosa-faccio" },
       { label: "Projects", href: "#progetti" },
       { label: "Process", href: "#metodo" },
-      { label: "Contact", href: "#contatti" },
     ],
     ariaLabel: "Page sections",
     languageToggle: "Passa all'italiano",
@@ -25,20 +23,20 @@ export const nav: Record<Language, Translation["nav"]> = {
 
 export const meta: Record<Language, Translation["meta"]> = {
   it: {
-    title: "Nicolò Florean — Sviluppatore · Siti che si fanno ricordare",
+    title: "Nicolò Florean, sviluppatore: il tuo sito, smontato e costruito meglio",
     description:
-      "Sviluppatore: siti web, web app e grafica 3D. Costruisco siti veloci e curati. Scrivimi per il tuo progetto.",
+      "Progetto e costruisco siti, web app ed esperienze 3D pensate prima di tutto per il telefono. Scrivimi per il tuo progetto.",
   },
   en: {
-    title: "Nicolò Florean — Developer · Websites people remember",
+    title: "Nicolò Florean, developer: your website, taken apart and built better",
     description:
-      "Developer: websites, web apps, and 3D graphics. I build fast, polished websites. Get in touch for your project.",
+      "I design and build websites, web apps and 3D experiences made for the phone first. Get in touch about your project.",
   },
 }
 
 export const footer: Record<Language, Translation["footer"]> = {
-  it: { copyright: "© {year} nicolò florean", credit: "Codice in React." },
-  en: { copyright: "© {year} nicolò florean", credit: "Code in React." },
+  it: { copyright: "© {year} Nicolò Florean" },
+  en: { copyright: "© {year} Nicolò Florean" },
 }
 
 export const aria: Record<Language, Translation["aria"]> = {

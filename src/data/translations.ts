@@ -6,7 +6,7 @@ import { projects } from "./copy/projects"
 import { services } from "./copy/services"
 import type { Language, Translation } from "./copy/types"
 
-export type { Language, Project, Translation, TranslationKey } from "./copy/types"
+export type { Callout, Language, Project, Translation, TranslationKey } from "./copy/types"
 
 const build = (l: Language): Translation => ({
   nav: nav[l],

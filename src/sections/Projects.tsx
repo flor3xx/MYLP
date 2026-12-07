@@ -1,46 +1,41 @@
 import type { RenderMode } from "../app/useCapabilities"
 import { Poster, ProjectVideo } from "../components/Media"
-import { Reveal } from "../components/Reveal"
 import type { Translation } from "../data/translations"
 
 export default function Projects({ copy, mode }: { copy: Translation["projects"]; mode: RenderMode }) {
   return (
-    <section id="progetti" className="act" data-progress="progetti">
-      <div className="container">
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <Reveal as="h2" className="title">
-          {copy.title}
-        </Reveal>
-      </div>
+    <section id="progetti" aria-labelledby="progetti-title">
+      <h2 id="progetti-title" className="sr-only">
+        {copy.title}
+      </h2>
       {copy.items.map((project) => (
-        <article key={project.slug} className="project" data-progress={project.slug} aria-labelledby={`${project.slug}-title`}>
-          <div className="container project__inner">
-            <div className="act__copy">
-              <Reveal as="h3" className="title">
-                <span id={`${project.slug}-title`}>{project.title}</span>
-              </Reveal>
-              <p className="lead">{project.tagline}</p>
-              <p>{project.description}</p>
-              <dl className="meta">
-                <dt>{copy.roleLabel}</dt>
-                <dd>{project.role}</dd>
-                {project.tech.length > 0 && (
-                  <>
-                    <dt>{copy.techLabel}</dt>
-                    <dd>{project.tech.join(" · ")}</dd>
-                  </>
+        <article key={project.slug} className="act project" aria-labelledby={`${project.slug}-title`}>
+          <div className="wrap project__grid">
+            <header className="project__head">
+              <h3 id={`${project.slug}-title`} className="h2">
+                {project.title}
+              </h3>
+              <p>{project.tagline}</p>
+            </header>
+            <div className="slot slot--project" data-slot={project.slug} />
+            <div className="project__body">
+              <div className="device">
+                {mode === "full3d" ? (
+                  <ProjectVideo media={project.media} label={project.title} />
+                ) : (
+                  <Poster src={project.media.poster} label={project.title} />
                 )}
-              </dl>
-              <a className="button" href={project.url} target="_blank" rel="noopener noreferrer">
-                {project.cta} {project.title}
-              </a>
-            </div>
-            <div className="act__media">
-              {mode === "full3d" ? (
-                <ProjectVideo media={project.media} label={project.title} />
-              ) : (
-                <Poster src={project.media.poster} />
-              )}
+              </div>
+              <div className="project__text">
+                <p>{project.description}</p>
+                <p className="tech">
+                  <span className="sr-only">{copy.techLabel}: </span>
+                  {project.tech.join(", ")}
+                </p>
+                <a className="btn" href={project.url} target="_blank" rel="noopener noreferrer">
+                  {project.cta}
+                </a>
+              </div>
             </div>
           </div>
         </article>

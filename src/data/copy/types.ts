@@ -1,14 +1,17 @@
 export type Language = "it" | "en"
 
+/** One labeled part of an exploded drawing: the layer name plus an optional short note. */
+export type Callout = { name: string; sub?: string }
+
 export type Project = {
   slug: string
   title: string
   tagline: string
   description: string
-  role: string
   tech: readonly string[]
   url: string
   cta: string
+  callouts: readonly Callout[]
   media: { mp4: string; webm: string; poster: string }
   model: string
 }
@@ -20,23 +23,18 @@ export type Translation = {
     languageToggle: string
   }
   hero: {
-    eyebrow: string
     title: string
     lead: string
     contactCta: string
     moreCta: string
-    motionCta: string
+    callouts: readonly Callout[]
   }
   services: {
-    eyebrow: string
     title: string
-    lead: string
-    items: readonly { name: string; copy: string; tags: string }[]
+    items: readonly { name: string; copy: string }[]
   }
   projects: {
-    eyebrow: string
     title: string
-    roleLabel: string
     techLabel: string
     items: readonly Project[]
   }
@@ -45,26 +43,18 @@ export type Translation = {
     description: string
   }
   method: {
-    eyebrow: string
     title: string
     steps: readonly { title: string; copy: string }[]
   }
   contact: {
-    eyebrow: string
     title: string
     lead: string
-    email: string
-    instagramHandle: string
-    instagramUrl: string
-    githubLabel: string
-    githubUrl: string
     emailCta: string
     instagramCta: string
     githubCta: string
   }
   footer: {
     copyright: string
-    credit: string
   }
   aria: {
     skipToContent: string

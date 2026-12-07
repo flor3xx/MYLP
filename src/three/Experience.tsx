@@ -1,47 +1,40 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { MathUtils, type Group } from "three"
-import { sectionProgress } from "../app/scroll"
-import { projects } from "../data/copy/projects"
-import { tiltTarget } from "../hooks/useGyroTilt"
+import { Canvas } from "@react-three/fiber"
+import Lenis from "lenis"
+import "lenis/dist/lenis.css"
+import { useEffect, useState } from "react"
+import type { Callout, Translation } from "../data/translations"
 import BookScene from "./BookScene"
 import PhoneScene from "./PhoneScene"
 import RuneScene from "./RuneScene"
+import { CAMERA_POSITION, callouts, FOV, measureSlots } from "./stage"
 
-const [book, rune] = projects.it.items
-
-/** Shows its scene only while the matching `[data-progress]` element is on screen. */
-function Act({ id, children }: { id: string; children: ReactNode }) {
-  const ref = useRef<Group>(null)
-  const wide = useThree((s) => s.viewport.aspect > 1)
-
-  useFrame(() => {
-    const p = sectionProgress[id] ?? (id === "top" ? 0.5 : 0)
-    if (ref.current) ref.current.visible = p > 0 && p < 1
-  })
-
-  // Copy sits left on wide screens, so the object moves right; on phones it stays centered behind the text.
-  return (
-    <group ref={ref} position={[wide ? 1.6 : 0, 0, 0]}>
-      {children}
-    </group>
-  )
+/** HTML callouts for one act; the rig writes their transforms every frame through the registry. */
+function CalloutSet({ id, items }: { id: string; items: readonly Callout[] }) {
+  const set = (callouts[id] ??= [])
+  return items.map((item, i) => (
+    <div
+      key={item.name}
+      className="callout"
+      style={{ opacity: 0 }}
+      ref={(root) => {
+        set[i] = root
+          ? { root, line: root.children[1] as HTMLElement, label: root.children[2] as HTMLElement, shown: false }
+          : undefined
+      }}
+    >
+      <span className="callout__dot" />
+      <span className="callout__line" />
+      <span className="callout__label">
+        <span className="callout__name">{item.name}</span>
+        {item.sub && <span className="callout__sub">{item.sub}</span>}
+      </span>
+    </div>
+  ))
 }
 
-/** Smoothly follows the gyro / mouse target. */
-function Tilt({ children }: { children: ReactNode }) {
-  const ref = useRef<Group>(null)
-  useFrame((_, delta) => {
-    const g = ref.current
-    if (!g) return
-    g.rotation.y = MathUtils.damp(g.rotation.y, tiltTarget.x * 0.3, 4, delta)
-    g.rotation.x = MathUtils.damp(g.rotation.x, tiltTarget.y * 0.2, 4, delta)
-  })
-  return <group ref={ref}>{children}</group>
-}
-
-export default function Experience() {
+export default function Experience({ copy }: { copy: Translation }) {
   const [hidden, setHidden] = useState(() => document.hidden)
+  const [book, rune] = copy.projects.items
 
   useEffect(() => {
     const onChange = () => setHidden(document.hidden)
@@ -49,28 +42,47 @@ export default function Experience() {
     return () => document.removeEventListener("visibilitychange", onChange)
   }, [])
 
+  // Smooth scroll only on the 3D path: it is what keeps the scroll-driven scenes fluid.
+  useEffect(() => {
+    const lenis = new Lenis({ autoRaf: true, anchors: true })
+    return () => lenis.destroy()
+  }, [])
+
+  // Slots move when fonts load, the language changes or the window resizes: body size changes cover all three.
+  useEffect(() => {
+    measureSlots()
+    const observer = new ResizeObserver(measureSlots)
+    observer.observe(document.body)
+    window.addEventListener("resize", measureSlots)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measureSlots)
+    }
+  }, [copy])
+
   return (
-    <div className="stage" aria-hidden="true">
-      <Canvas
-        dpr={[1, 1.75]}
-        frameloop={hidden ? "never" : "always"}
-        camera={{ position: [0, 0, 7], fov: 35 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      >
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[3, 4, 5]} intensity={1.6} />
-        <Tilt>
-          <Act id="top">
-            <PhoneScene />
-          </Act>
-          <Act id={book.slug}>
-            <BookScene url={book.model} progressKey={book.slug} />
-          </Act>
-          <Act id={rune.slug}>
-            <RuneScene url={rune.model} progressKey={rune.slug} />
-          </Act>
-        </Tilt>
-      </Canvas>
-    </div>
+    <>
+      <div className="stage" aria-hidden="true">
+        <Canvas
+          flat
+          dpr={[1, 1.75]}
+          frameloop={hidden ? "never" : "always"}
+          camera={{ fov: FOV, near: 1, far: 40, position: CAMERA_POSITION }}
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+          onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
+        >
+          <ambientLight intensity={1.1} />
+          <directionalLight position={[2, 6, 3]} intensity={1.4} />
+          <PhoneScene />
+          <BookScene url={book.model} progressKey={book.slug} />
+          <RuneScene url={rune.model} progressKey={rune.slug} />
+        </Canvas>
+      </div>
+      <div className="callouts" aria-hidden="true">
+        <CalloutSet id="hero" items={copy.hero.callouts} />
+        <CalloutSet id={book.slug} items={book.callouts} />
+        <CalloutSet id={rune.slug} items={rune.callouts} />
+      </div>
+    </>
   )
 }

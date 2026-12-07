@@ -1,21 +1,21 @@
-import { Reveal } from "../components/Reveal"
 import type { Translation } from "../data/translations"
 
 export default function Method({ copy }: { copy: Translation["method"] }) {
   return (
-    <section id="metodo" className="act" data-progress="metodo">
-      <div className="container">
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <Reveal as="h2" className="title">
+    <section id="metodo" className="act" aria-labelledby="metodo-title">
+      <div className="wrap">
+        <h2 id="metodo-title" className="h2">
           {copy.title}
-        </Reveal>
-        <ol className="grid">
+        </h2>
+        <ol className="steps">
           {copy.steps.map((step, i) => (
-            <Reveal as="li" key={step.title} className="card" delay={i * 70}>
-              <p className="meta">{String(i + 1).padStart(2, "0")}</p>
-              <h3>{step.title}</h3>
+            <li key={step.title}>
+              <span className="steps__n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 className="h3">{step.title}</h3>
               <p>{step.copy}</p>
-            </Reveal>
+            </li>
           ))}
         </ol>
       </div>

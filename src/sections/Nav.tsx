@@ -6,13 +6,12 @@ import { useScrollSpy } from "../hooks/useScrollSpy"
 export default function Nav({ copy, language }: { copy: Translation; language: Language }) {
   const ids = useMemo(() => copy.nav.links.map((link) => link.href.slice(1)), [copy.nav.links])
   const activeId = useScrollSpy(ids)
-  const other: Language = language === "it" ? "en" : "it"
 
   return (
     <header className="nav">
-      <div className="container nav__inner">
+      <div className="wrap nav__inner">
         <a className="nav__brand" href="#top">
-          nicolò florean
+          Nicolò Florean
         </a>
         <nav className="nav__links" aria-label={copy.nav.ariaLabel}>
           {copy.nav.links.map((link) => (
@@ -21,8 +20,13 @@ export default function Nav({ copy, language }: { copy: Translation; language: L
             </a>
           ))}
         </nav>
-        <button type="button" className="nav__lang" onClick={() => setLanguage(other)} aria-label={copy.nav.languageToggle}>
-          {other.toUpperCase()}
+        <button
+          type="button"
+          className="nav__lang"
+          onClick={() => setLanguage(language === "it" ? "en" : "it")}
+          aria-label={copy.nav.languageToggle}
+        >
+          <span aria-current={language === "it"}>IT</span> / <span aria-current={language === "en"}>EN</span>
         </button>
       </div>
     </header>

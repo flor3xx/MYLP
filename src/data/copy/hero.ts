@@ -2,19 +2,27 @@ import type { Language, Translation } from "./types"
 
 export const hero: Record<Language, Translation["hero"]> = {
   it: {
-    eyebrow: "Nicolò Florean · Sviluppatore",
-    title: "Siti che si fanno ricordare.",
-    lead: "Costruisco siti, web app ed esperienze 3D: veloci, curate, pensate per chi le usa.",
-    contactCta: "Parliamo del tuo progetto",
-    moreCta: "Guarda i progetti",
-    motionCta: "Attiva movimento",
+    title: "Il tuo sito, smontato e costruito meglio.",
+    lead: "Sono Nicolò Florean, sviluppatore. Progetto e costruisco siti, web app ed esperienze 3D pensate prima di tutto per il telefono.",
+    contactCta: "Scrivimi una mail",
+    moreCta: "Vedi i progetti",
+    callouts: [
+      { name: "Vetro", sub: "esperienza" },
+      { name: "Interfaccia", sub: "siti e landing" },
+      { name: "Codice", sub: "web app" },
+      { name: "Motore", sub: "3D e animazioni" },
+    ],
   },
   en: {
-    eyebrow: "Nicolò Florean · Developer",
-    title: "Websites people remember.",
-    lead: "I build websites, web apps and 3D experiences: fast, polished, made for the people who use them.",
-    contactCta: "Let's talk about your project",
+    title: "Your website, taken apart and built better.",
+    lead: "I'm Nicolò Florean, a developer. I design and build websites, web apps and 3D experiences made for the phone first.",
+    contactCta: "Send me an email",
     moreCta: "See the projects",
-    motionCta: "Enable motion",
+    callouts: [
+      { name: "Glass", sub: "experience" },
+      { name: "Interface", sub: "landing pages" },
+      { name: "Code", sub: "web apps" },
+      { name: "Engine", sub: "3D and animation" },
+    ],
   },
 }

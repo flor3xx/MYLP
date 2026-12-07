@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { usePrefersReducedMotion } from "../hooks/useInView"
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion"
 
 export type RenderMode = "full3d" | "fallback"
 
@@ -17,18 +17,19 @@ function detectWebgl(): boolean {
   }
 }
 
+// Only clearly weak devices skip the 3D: an ordinary 4-core phone must still get it.
 function detectLowPower(): boolean {
   const nav = navigator as NavigatorHints
   return (
-    (nav.deviceMemory !== undefined && nav.deviceMemory <= 4) ||
-    (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 4) ||
-    nav.connection?.saveData === true
+    nav.connection?.saveData === true ||
+    (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) ||
+    (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2)
   )
 }
 
 /**
  * What this device can afford. `mode` is `full3d` only with WebGL, no reduced
- * motion and no low-power hint; everything else gets posters + CSS transitions.
+ * motion and no low-power hint; everything else gets stills and no canvas.
  */
 export function useCapabilities() {
   const [hw] = useState(() => ({ webgl: detectWebgl(), lowPower: detectLowPower() }))

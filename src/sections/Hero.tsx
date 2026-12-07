@@ -1,48 +1,34 @@
 import type { RenderMode } from "../app/useCapabilities"
-import { Poster } from "../components/Media"
-import { Reveal } from "../components/Reveal"
+import { StaticCallouts } from "../components/Callouts"
 import { MAILTO } from "../data/content"
 import { HERO_MEDIA } from "../data/copy/projects"
 import type { Translation } from "../data/translations"
 
-type HeroProps = {
-  copy: Translation["hero"]
-  mode: RenderMode
-  motion: { needsPermission: boolean; request: () => void }
-}
-
-export default function Hero({ copy, mode, motion }: HeroProps) {
+export default function Hero({ copy, mode }: { copy: Translation["hero"]; mode: RenderMode }) {
   return (
-    <section id="top" className="act act--hero" data-progress="top">
-      <div className="container act__copy">
-        <Reveal as="p" className="eyebrow">
-          {copy.eyebrow}
-        </Reveal>
-        <Reveal as="h1" className="display" delay={70}>
-          {copy.title}
-        </Reveal>
-        <Reveal as="p" className="lead" delay={140}>
-          {copy.lead}
-        </Reveal>
-        <div className="actions">
-          <a className="button" href={MAILTO}>
-            {copy.contactCta}
-          </a>
-          <a className="link" href="#progetti">
-            {copy.moreCta}
-          </a>
-          {motion.needsPermission && (
-            <button type="button" className="button button--quiet" onClick={motion.request}>
-              {copy.motionCta}
-            </button>
+    <section id="top" className="hero">
+      <div className="wrap hero__grid">
+        <h1 className="h1">{copy.title}</h1>
+        <div className="slot slot--hero" data-slot="hero">
+          {mode === "fallback" && (
+            <div className="still">
+              <div className="still__frame">
+                <img src={HERO_MEDIA.poster} alt="" width={434} height={602} fetchPriority="high" />
+                <StaticCallouts callouts={copy.callouts} />
+              </div>
+            </div>
           )}
         </div>
-      </div>
-      {mode === "fallback" && (
-        <div className="act__media">
-          <Poster src={HERO_MEDIA.poster} eager />
+        <p className="lead">{copy.lead}</p>
+        <div className="actions">
+          <a className="btn" href={MAILTO}>
+            {copy.contactCta}
+          </a>
+          <a className="text-link" href="#progetti">
+            {copy.moreCta}
+          </a>
         </div>
-      )}
+      </div>
     </section>
   )
 }

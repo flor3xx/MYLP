@@ -1,10 +1,8 @@
 import { Analytics } from "@vercel/analytics/react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import { useLanguage } from "./app/language"
-import { useSectionProgress, useSmoothScroll } from "./app/scroll"
 import { useCapabilities } from "./app/useCapabilities"
 import { t } from "./data/translations"
-import { useGyroTilt } from "./hooks/useGyroTilt"
 import Contact from "./sections/Contact"
 import Hero from "./sections/Hero"
 import Method from "./sections/Method"
@@ -33,12 +31,9 @@ function useIdle() {
 export default function App() {
   const language = useLanguage()
   const copy = t(language)
-  const { mode, reducedMotion } = useCapabilities()
+  const { mode } = useCapabilities()
   const idle = useIdle()
-  const motion = useGyroTilt(mode === "full3d")
 
-  useSmoothScroll(!reducedMotion)
-  useSectionProgress(language)
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -53,12 +48,12 @@ export default function App() {
       </a>
       {mode === "full3d" && idle && (
         <Suspense fallback={null}>
-          <Experience />
+          <Experience copy={copy} />
         </Suspense>
       )}
       <Nav copy={copy} language={language} />
       <main id="contenuto">
-        <Hero copy={copy.hero} mode={mode} motion={motion} />
+        <Hero copy={copy.hero} mode={mode} />
         <Services copy={copy.services} />
         <Projects copy={copy.projects} mode={mode} />
         <Method copy={copy.method} />
