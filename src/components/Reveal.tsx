@@ -1,5 +1,4 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react'
-import { usePreferences } from '../app/usePreferences'
 import { useInView, usePrefersReducedMotion } from '../hooks/useInView'
 
 type RevealProps = {
@@ -11,13 +10,12 @@ type RevealProps = {
 
 /**
  * Entrance state for one element: content is visible by default, moves only
- * with transform/opacity, and never animates when motion is off or reduced.
+ * with transform/opacity, and never animates under reduced motion.
  */
 export function Reveal({ children, className, delay = 0, as = 'div' }: RevealProps) {
-  const { preferences } = usePreferences()
   const reducedMotion = usePrefersReducedMotion()
   const { ref, inView } = useInView<HTMLElement>()
-  const visible = preferences.motion === 'off' || reducedMotion || inView
+  const visible = reducedMotion || inView
   const Component = as
 
   return (

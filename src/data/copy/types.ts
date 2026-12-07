@@ -1,22 +1,31 @@
 export type Language = "it" | "en"
 
+export type Project = {
+  slug: string
+  title: string
+  tagline: string
+  description: string
+  role: string
+  tech: readonly string[]
+  url: string
+  cta: string
+  media: { mp4: string; webm: string; poster: string }
+  model: string
+}
+
 export type Translation = {
   nav: {
     links: readonly { label: string; href: string }[]
     ariaLabel: string
-    availability: string
-    contactCta: string
+    languageToggle: string
   }
   hero: {
     eyebrow: string
     title: string
-    titleEmphasis: string
     lead: string
-    photoAlt: string
     contactCta: string
     moreCta: string
-    chips: readonly string[]
-    chapters: readonly { label: string; href: string }[]
+    motionCta: string
   }
   services: {
     eyebrow: string
@@ -24,11 +33,12 @@ export type Translation = {
     lead: string
     items: readonly { name: string; copy: string; tags: string }[]
   }
-  customizer: {
+  projects: {
+    eyebrow: string
     title: string
-    closeAria: string
-    reset: string
-    done: string
+    roleLabel: string
+    techLabel: string
+    items: readonly Project[]
   }
   meta: {
     title: string
@@ -56,53 +66,8 @@ export type Translation = {
     copyright: string
     credit: string
   }
-  settings: {
-    language: string
-    theme: string
-    light: string
-    dark: string
-    motion: string
-    on: string
-    off: string
-    density: string
-    comfortable: string
-    compact: string
-    radius: string
-    soft: string
-    rounded: string
-    sharp: string
-    color: string
-    pink: string
-    blue: string
-    lime: string
-    orange: string
-    font: string
-    grotesk: string
-    editorial: string
-    geometric: string
-    layout: string
-    sheet: string
-    split: string
-    centered: string
-    surface: string
-    flat: string
-    grain: string
-    scanlines: string
-    imageTreatment: string
-    natural: string
-    monochrome: string
-    highContrast: string
-    intensity: string
-    subtle: string
-    standard: string
-    vivid: string
-    calm: string
-    expressive: string
-    dense: string
-  }
   aria: {
     skipToContent: string
-    heroChapters: string
   }
 }
 

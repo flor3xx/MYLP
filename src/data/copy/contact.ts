@@ -29,37 +29,3 @@ export const contact: Record<Language, Translation["contact"]> = {
     githubCta: `GitHub · ${CONTACTS.githubLabel}`,
   },
 }
-
-export type ContactUi = {
-  emailLabel: string
-  instagramLabel: string
-  githubLabel: string
-  linksLabel: string
-  contactLabel: string
-  themeLabel: string
-  backToTop: string
-  wordmarkLine: string
-}
-
-export const contactUi: Record<Language, ContactUi> = {
-  it: {
-    emailLabel: "Email",
-    instagramLabel: "Instagram",
-    githubLabel: "GitHub",
-    linksLabel: "Sezioni",
-    contactLabel: "Contatti",
-    themeLabel: "Tema attivo",
-    backToTop: "Torna su",
-    wordmarkLine: "Siti, web app, 3D e motion.",
-  },
-  en: {
-    emailLabel: "Email",
-    instagramLabel: "Instagram",
-    githubLabel: "GitHub",
-    linksLabel: "Sections",
-    contactLabel: "Contact",
-    themeLabel: "Current theme",
-    backToTop: "Back to top",
-    wordmarkLine: "Websites, web apps, 3D and motion.",
-  },
-}

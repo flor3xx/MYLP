@@ -38,31 +38,3 @@ export const method: Record<Language, Translation["method"]> = {
     ],
   },
 }
-
-export type MethodUi = {
-  region: string
-  hint: string
-  previous: string
-  next: string
-  progress: string
-  stages: readonly string[]
-}
-
-export const methodUi: Record<Language, MethodUi> = {
-  it: {
-    region: "Metodo, tre passi",
-    hint: "Trascina per esplorare",
-    previous: "Passo precedente",
-    next: "Passo successivo",
-    progress: "Avanzamento del metodo",
-    stages: ["brief", "direzione", "sviluppo"],
-  },
-  en: {
-    region: "Process, three steps",
-    hint: "Drag to explore",
-    previous: "Previous step",
-    next: "Next step",
-    progress: "Process progress",
-    stages: ["brief", "direction", "build"],
-  },
-}

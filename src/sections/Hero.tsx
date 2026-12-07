@@ -1,85 +1,48 @@
-import { MAILTO } from "../data/content"
-import { usePreferences } from "../app/usePreferences"
-import { t } from "../data/translations"
+import type { RenderMode } from "../app/useCapabilities"
+import { Poster } from "../components/Media"
 import { Reveal } from "../components/Reveal"
-import FrameWall from "../components/FrameWall"
-import StripRail from "../components/StripRail"
+import { MAILTO } from "../data/content"
+import { HERO_MEDIA } from "../data/copy/projects"
+import type { Translation } from "../data/translations"
 
-function ArrowUpRight() {
-  return (
-    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
-      <path
-        d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+type HeroProps = {
+  copy: Translation["hero"]
+  mode: RenderMode
+  motion: { needsPermission: boolean; request: () => void }
 }
 
-function ArrowDown() {
+export default function Hero({ copy, mode, motion }: HeroProps) {
   return (
-    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
-      <path
-        d="M8 3.5v9M4.5 9 8 12.5 11.5 9"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-export default function Hero() {
-  const { preferences } = usePreferences()
-  const copy = t(preferences.language)
-  const italian = preferences.language === "it"
-
-  return (
-    <section className="hero" id="top">
-      <div className="hero__meta container">
-        <span>{copy.hero.eyebrow}</span>
-        <span>{italian ? "siti / web app / motion" : "websites / web apps / motion"}</span>
-      </div>
-
-      <div className="hero__copy container">
-        <Reveal as="h1" className="hero__statement">
-          {copy.hero.title} <em>{copy.hero.titleEmphasis}.</em>
+    <section id="top" className="act act--hero" data-progress="top">
+      <div className="container act__copy">
+        <Reveal as="p" className="eyebrow">
+          {copy.eyebrow}
         </Reveal>
-        <div className="hero__brief">
-          <Reveal as="p" className="hero__lead" delay={60}>
-            {copy.hero.lead}
-          </Reveal>
-          <Reveal className="hero__cta" delay={120}>
-            <a className="btn btn--primary" href={MAILTO}>
-              {copy.hero.contactCta} <ArrowUpRight />
-            </a>
-            <a className="link-arrow" href="#cosa-faccio">
-              <span className="link-arrow__label">{copy.hero.moreCta}</span> <ArrowDown />
-            </a>
-          </Reveal>
+        <Reveal as="h1" className="display" delay={70}>
+          {copy.title}
+        </Reveal>
+        <Reveal as="p" className="lead" delay={140}>
+          {copy.lead}
+        </Reveal>
+        <div className="actions">
+          <a className="button" href={MAILTO}>
+            {copy.contactCta}
+          </a>
+          <a className="link" href="#progetti">
+            {copy.moreCta}
+          </a>
+          {motion.needsPermission && (
+            <button type="button" className="button button--quiet" onClick={motion.request}>
+              {copy.motionCta}
+            </button>
+          )}
         </div>
       </div>
-
-      <FrameWall />
-
-      <Reveal delay={560}>
-        <StripRail />
-      </Reveal>
-
-      <Reveal className="hero__bottom container" delay={620}>
-        <span className="hero__hint">
-          {italian ? "Scorri per vedere il sistema" : "Scroll to see the system"}
-        </span>
-        <a href="#customizer-sheet" className="hero__customizer-link">
-          {italian ? "Remixa la pagina" : "Remix the page"} <ArrowUpRight />
-        </a>
-      </Reveal>
+      {mode === "fallback" && (
+        <div className="act__media">
+          <Poster src={HERO_MEDIA.poster} eager />
+        </div>
+      )}
     </section>
   )
 }

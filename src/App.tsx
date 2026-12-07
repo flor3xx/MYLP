@@ -1,98 +1,70 @@
-import Nav from './sections/Nav'
-import Hero from './sections/Hero'
-import Range from './sections/Range'
-import Metodo from './sections/Metodo'
-import Contatti from './sections/Contatti'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { PreferencesProvider } from './app/PreferencesProvider'
-import { usePreferences } from './app/usePreferences'
-import CustomizerPill from './components/CustomizerPill'
-import CustomizerSheet from './components/CustomizerSheet'
-import { t } from './data/translations'
+import { Analytics } from "@vercel/analytics/react"
+import { lazy, Suspense, useEffect, useState } from "react"
+import { useLanguage } from "./app/language"
+import { useSectionProgress, useSmoothScroll } from "./app/scroll"
+import { useCapabilities } from "./app/useCapabilities"
+import { t } from "./data/translations"
+import { useGyroTilt } from "./hooks/useGyroTilt"
+import Contact from "./sections/Contact"
+import Hero from "./sections/Hero"
+import Method from "./sections/Method"
+import Nav from "./sections/Nav"
+import Projects from "./sections/Projects"
+import Services from "./sections/Services"
 
-const SHEET_ID = 'customizer-sheet'
+// three / R3F / drei live only in this chunk.
+const Experience = lazy(() => import("./three/Experience"))
 
-function AppContent() {
-  const { preferences } = usePreferences()
-  const copy = t(preferences.language)
-  const [customizerOpen, setCustomizerOpen] = useState(false)
-  const pillRef = useRef<HTMLButtonElement>(null)
-
-  const closeCustomizer = useCallback(() => setCustomizerOpen(false), [])
-  const toggleCustomizer = useCallback(() => setCustomizerOpen((open) => !open), [])
-
+/** True once the browser is idle after first paint, so the 3D chunk never competes with LCP. */
+function useIdle() {
+  const [idle, setIdle] = useState(false)
   useEffect(() => {
-    document.documentElement.lang = preferences.language
-    document.title = copy.meta.title
-    const metaDesc = document.querySelector('meta[name="description"]')
-    if (metaDesc) {
-      metaDesc.setAttribute('content', copy.meta.description)
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 2000 })
+      return () => window.cancelIdleCallback(id)
     }
-  }, [preferences.language, copy.meta.title, copy.meta.description])
-
-  // Any in-page link pointing at the panel opens it, so the hero invitation
-  // keeps working no matter where the panel is mounted.
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      if (!target.closest(`a[href="#${SHEET_ID}"]`)) return
-      event.preventDefault()
-      setCustomizerOpen(true)
-    }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    const id = setTimeout(() => setIdle(true), 300)
+    return () => clearTimeout(id)
   }, [])
-
-  return (
-    <div
-      className="app-shell"
-      data-theme={preferences.theme}
-      data-motion={preferences.motion}
-      data-density={preferences.density}
-      data-radius={preferences.radius}
-      data-color-scheme={preferences.colorScheme}
-      data-font={preferences.font}
-      data-layout={preferences.layout}
-      data-surface={preferences.surface}
-      data-image-treatment={preferences.imageTreatment}
-      data-accent-intensity={preferences.accentIntensity}
-      data-type-scale={preferences.typeScale}
-      data-heading-tracking={preferences.headingTracking}
-      data-surface-style={preferences.surfaceStyle}
-      data-accent-usage={preferences.accentUsage}
-    >
-      <a className="skip-link" href="#contenuto">
-        {preferences.language === 'it' ? 'Vai al contenuto' : 'Skip to content'}
-      </a>
-      <Nav />
-      <main id="contenuto">
-        <Hero />
-        <Range />
-        <Metodo />
-        <Contatti />
-      </main>
-      <CustomizerPill
-        ref={pillRef}
-        open={customizerOpen}
-        onToggle={toggleCustomizer}
-        controlsId={SHEET_ID}
-        label={preferences.language === 'it' ? 'Personalizza' : 'Customize'}
-      />
-      <CustomizerSheet
-        id={SHEET_ID}
-        open={customizerOpen}
-        onClose={closeCustomizer}
-        returnFocusRef={pillRef}
-      />
-    </div>
-  )
+  return idle
 }
 
 export default function App() {
+  const language = useLanguage()
+  const copy = t(language)
+  const { mode, reducedMotion } = useCapabilities()
+  const idle = useIdle()
+  const motion = useGyroTilt(mode === "full3d")
+
+  useSmoothScroll(!reducedMotion)
+  useSectionProgress(language)
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.title = copy.meta.title
+    document.querySelector('meta[name="description"]')?.setAttribute("content", copy.meta.description)
+  }, [language, copy.meta.title, copy.meta.description])
+
   return (
-    <PreferencesProvider>
-      <AppContent />
-    </PreferencesProvider>
+    <div className="app-shell" data-mode={mode}>
+      <a className="skip-link" href="#contenuto">
+        {copy.aria.skipToContent}
+      </a>
+      {mode === "full3d" && idle && (
+        <Suspense fallback={null}>
+          <Experience />
+        </Suspense>
+      )}
+      <Nav copy={copy} language={language} />
+      <main id="contenuto">
+        <Hero copy={copy.hero} mode={mode} motion={motion} />
+        <Services copy={copy.services} />
+        <Projects copy={copy.projects} mode={mode} />
+        <Method copy={copy.method} />
+        <Contact copy={copy} />
+      </main>
+      <Analytics />
+    </div>
   )
 }
