@@ -1,16 +1,13 @@
-/* Direction B v2, "Esploso tecnico notturno": docs/design-direction-B.md. */
+/* Direction B v3, "Esploso tecnico notturno": docs/design-direction-B.md. */
 :root {
   --night: #070b14;
-  --panel: #0e1626;
-  --panel2: #0a101c;
   --trace: #2a3a55;
   --ink: #e8f0ff;
   --mist: #8c9ab3;
-  /* Cyan only for callout lines/dots, step numbers, the email and the primary CTA. */
+  /* Cyan is a signal only: the callout dot and leader line of the part in focus, and the focus ring. */
   --cyan: #5ce1e6;
-  --on-cyan: #02161a;
-  --display: "Unbounded", "Arial Black", sans-serif;
-  --text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --condensed: 68%;
   --pad: 20px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;
@@ -34,17 +31,16 @@ html {
 
 body {
   margin: 0;
-  /* Faint construction grid: one vertical line every 40px. */
-  background: linear-gradient(to right, rgb(42 58 85 / 0.18) 1px, transparent 1px) 0 0 / 40px 100% var(--night);
+  background: var(--night);
   color: var(--ink);
-  font: 400 16px/1.55 var(--text);
+  font: 400 16px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
-img,
-video {
+img {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 a {
@@ -96,78 +92,55 @@ ul {
   transform: none;
 }
 
-/* Fixed WebGL stage behind the content and the callout overlay above it; neither takes pointer input. */
-.stage,
-.callouts {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-
-.stage {
-  z-index: 0;
-}
-
-.callouts {
-  z-index: 2;
-  overflow: hidden;
-}
-
-main {
-  position: relative;
-  z-index: 1;
-}
-
-/* Type */
+/* Type: one family. Condensed 700 for titles, the main headline set in capitals like technical lettering. */
 .h1,
 .h2,
 .h3,
 .email {
-  font-family: var(--display);
-  font-weight: 600;
+  font-stretch: var(--condensed);
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .h1 {
-  font-size: clamp(36px, 9.8vw, 68px);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  text-wrap: balance;
+  font-size: clamp(44px, 12.4vw, 96px);
+  line-height: 0.94;
+  text-transform: uppercase;
 }
 
 .h2 {
-  font-size: clamp(28px, 7.8vw, 48px);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  font-size: clamp(34px, 9vw, 64px);
+  line-height: 0.98;
 }
 
 .h3 {
-  font-size: 19px;
-  line-height: 1.25;
+  font-size: 22px;
+  line-height: 1.1;
 }
 
 .lead {
   max-width: 34em;
   color: var(--mist);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
-/* Actions */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 22px;
+.tech {
+  color: var(--mist);
+  font-size: 13px;
 }
 
+/* Actions: one light button, text links underlined. */
 .btn {
   display: inline-flex;
   align-items: center;
-  height: 50px;
+  height: 48px;
   padding: 0 20px;
-  border-radius: 6px;
-  background: var(--cyan);
-  color: var(--on-cyan);
-  font: 600 16px/1 var(--text);
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--night);
+  font: 600 16px/1 var(--font);
   text-decoration: none;
   transition: transform 150ms var(--ease-out);
 }
@@ -180,52 +153,42 @@ main {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 8px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
-/* Nav */
+/* Nav: name and language only, over the top of the stage; it scrolls away with the page. */
+.nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+}
+
 .nav__inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
   height: 64px;
 }
 
 .nav__brand {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
   text-decoration: none;
-}
-
-.nav__links {
-  display: none;
-  gap: 18px;
-  margin-left: auto;
-  font-size: 15px;
-}
-
-.nav__links a {
-  color: var(--mist);
-  text-decoration: none;
-}
-
-.nav__links a[aria-current],
-.nav__links a:hover {
-  color: var(--ink);
 }
 
 .nav__lang {
   min-width: 44px;
   min-height: 44px;
-  margin-left: auto;
   padding: 0;
   border: 0;
   background: none;
   color: var(--mist);
-  font: 400 15px var(--text);
+  font: 400 15px var(--font);
   cursor: pointer;
 }
 
@@ -235,78 +198,137 @@ main {
 
 @media (min-width: 900px) {
   .nav__inner {
-    height: 100px;
-  }
-
-  .nav__brand {
-    font-size: 17px;
-  }
-
-  .nav__links {
-    display: flex;
-  }
-
-  .nav__lang {
-    margin-left: 0;
+    height: 88px;
   }
 }
 
-/* Slots reserve the room the 3D object (or its still) occupies. */
-.slot {
+/* Pinned sequence: a tall track, one sticky full-screen stage with the canvas and the overlay. */
+.seq {
   position: relative;
+  height: 900svh;
 }
 
-.slot--hero {
-  height: clamp(280px, 78vw, 340px);
+.seq__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
 }
 
-.slot--services {
-  height: clamp(240px, 70vw, 300px);
+.seq__canvas,
+.seq__gl,
+.seq__overlay,
+.topics,
+.rune-callouts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.slot--project {
-  height: clamp(300px, 88vw, 380px);
+.beat {
+  position: absolute;
+  pointer-events: none;
 }
 
-[data-mode="fallback"] .slot--services,
-[data-mode="fallback"] .slot--project {
-  display: none;
+.beat.is-on {
+  pointer-events: auto;
 }
 
-/* Hero */
-.hero {
-  padding-top: 8px;
+.beat:not(.beat--hero) {
+  opacity: 0;
 }
 
-.hero__grid {
+/* Hero: headline at the top, lead and button at the bottom, the phone between them. */
+.beat--hero {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 84px var(--pad) 28px;
+}
+
+.beat__foot {
   display: grid;
-  grid-template-areas: "title" "slot" "lead" "actions";
+  gap: 20px;
+  justify-items: start;
 }
 
-.hero .h1 {
-  grid-area: title;
+.beat--caption {
+  top: 70svh;
+  left: var(--pad);
+  font-size: 22px;
+  font-stretch: var(--condensed);
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
-.hero .slot {
-  grid-area: slot;
-  margin-top: 20px;
+.beat--project {
+  right: var(--pad);
+  bottom: 28px;
+  left: var(--pad);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
 }
 
-.hero .lead {
-  grid-area: lead;
-  margin-top: 16px;
+/* Topic sentence: same place as the project text. */
+.beat--topic {
+  right: var(--pad);
+  bottom: 40px;
+  left: var(--pad);
 }
 
-.hero .actions {
-  grid-area: actions;
-  margin-top: 56px;
+.beat--topic .lead {
+  color: var(--ink);
+  font-size: 18px;
+  max-width: 22em;
 }
 
-/* Callouts: dot at the anchor, leader line, label in a column. */
+.beat--project .btn {
+  margin-top: 10px;
+}
+
+@media (min-width: 900px) {
+  .beat--hero {
+    right: auto;
+    width: min(46vw, 640px);
+    justify-content: center;
+    gap: 40px;
+    padding-block: 0;
+  }
+
+  .beat--caption {
+    top: 50%;
+    left: 60%;
+    font-size: 32px;
+  }
+
+  .beat--topic {
+    top: 68%;
+    right: auto;
+    bottom: auto;
+    left: 62%;
+    max-width: 380px;
+  }
+
+  .beat--project {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 62%;
+    max-width: 420px;
+    transform: translateY(-50%);
+  }
+}
+
+/* Callouts: small dot on the part, straight 1px leader line, label in a column. */
 .callout {
   position: absolute;
   top: 0;
   left: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
 }
 
 .callout__dot {
@@ -327,6 +349,7 @@ main {
   height: 1px;
   background: var(--cyan);
   transform-origin: 0 0;
+  will-change: transform;
 }
 
 .callout__label {
@@ -334,6 +357,7 @@ main {
   top: -10px;
   left: 0;
   white-space: nowrap;
+  will-change: transform;
 }
 
 .callout__name {
@@ -346,215 +370,51 @@ main {
 .callout__sub {
   display: block;
   color: var(--mist);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.callouts .callout,
-.callouts .callout__line,
-.callouts .callout__label {
-  will-change: transform, opacity;
-}
-
-/* Services */
-.act {
-  padding-block: 56px;
-}
-
-.services__grid {
-  display: grid;
-  grid-template-areas: "title" "slot" "list";
-}
-
-.services .h2 {
-  grid-area: title;
-}
-
-.services .slot {
-  grid-area: slot;
-  margin-top: 16px;
-}
-
-.layers {
-  grid-area: list;
-  margin-top: 28px;
-  padding: 0;
-  list-style: none;
-}
-
-.layers li {
-  position: relative;
-  padding: 0 0 26px 20px;
-}
-
-.layers li::before {
-  content: "";
-  position: absolute;
-  top: 9px;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cyan);
-}
-
-.layers li::after {
-  content: "";
-  position: absolute;
-  top: 22px;
-  bottom: 4px;
-  left: 3.25px;
-  width: 1.5px;
-  background: var(--trace);
-}
-
-.layers p {
-  margin-top: 6px;
-  color: var(--mist);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-/* Projects */
-.project__grid {
-  display: grid;
-  grid-template-areas: "head" "slot" "body";
-}
-
-.project__head {
-  grid-area: head;
-}
-
-.project__head p {
-  margin-top: 6px;
-  color: var(--mist);
-  font-size: 16px;
-}
-
-.project .slot {
-  grid-area: slot;
-  margin-top: 16px;
-}
-
-.project__body {
-  display: grid;
-  grid-area: body;
-  grid-template-columns: 128px 1fr;
-  gap: 20px;
-  align-items: start;
-  margin-top: 24px;
-}
-
-[data-mode="fallback"] .project__body {
-  margin-top: 32px;
-}
-
-.device {
-  position: relative;
-  width: 128px;
-  height: 260px;
-  overflow: hidden;
-  border: 1px solid rgb(232 240 255 / 0.5);
-  border-radius: 22px;
-  background: var(--panel2);
-}
-
-.device::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  z-index: 1;
-  width: 36px;
-  height: 5px;
-  margin-left: -18px;
-  border-radius: 3px;
-  background: var(--trace);
-}
-
-.device video,
-.device img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.project__text {
-  display: grid;
-  gap: 18px;
-  justify-items: start;
-  padding-top: 6px;
-}
-
-.project__text > p:first-child {
-  color: var(--mist);
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.tech {
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 18px;
 }
 
-/* Method */
+
+/* Quiet sections after the sequence. */
+.act {
+  padding-block: 72px;
+}
+
 .steps {
-  margin-top: 24px;
+  display: grid;
+  gap: 28px;
+  margin-top: 32px;
   padding: 0;
   list-style: none;
 }
 
 .steps li {
-  position: relative;
   display: grid;
-  grid-template-columns: 36px 1fr;
-  column-gap: 0;
-  padding-bottom: 22px;
-}
-
-.steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 34px;
-  bottom: 6px;
-  left: 7px;
-  width: 1px;
-  background: var(--trace);
+  grid-template-columns: 32px 1fr;
 }
 
 .steps__n {
-  color: var(--cyan);
-  font: 600 22px/1.1 var(--display);
-}
-
-.steps h3 {
-  font-size: 18px;
+  color: var(--mist);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .steps p {
   grid-column: 2;
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--mist);
-  font-size: 14px;
-  line-height: 1.55;
 }
 
-/* Contact */
 .contact__inner {
-  padding-top: 32px;
+  padding-top: 40px;
   border-top: 1px solid var(--trace);
 }
 
-.contact .lead {
-  color: var(--ink);
-}
-
 .email {
-  margin-top: 20px;
-  color: var(--cyan);
-  font-size: clamp(22px, 5.9vw, 44px);
-  line-height: 1.2;
+  margin-top: 16px;
+  font-size: clamp(30px, 9vw, 72px);
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -563,172 +423,99 @@ main {
 }
 
 .contact .btn {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
 .contact__links {
   display: flex;
-  gap: 40px;
-  margin-top: 28px;
+  gap: 32px;
+  margin-top: 20px;
 }
 
 .foot {
-  padding-block: 72px 40px;
+  padding-block: 64px 40px;
   color: var(--mist);
-  font-size: 12px;
+  font-size: 13px;
 }
 
-/* Desktop: copy left, object right. */
 @media (min-width: 900px) {
   .act {
-    padding-block: 120px;
-  }
-
-  .hero {
-    padding-top: 40px;
-    padding-bottom: 80px;
-  }
-
-  .hero__grid {
-    grid-template-areas: "title slot" "lead slot" "actions slot";
-    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    column-gap: 48px;
-  }
-
-  .hero .slot {
-    height: 600px;
-    margin-top: 0;
-  }
-
-  .hero .lead {
-    margin-top: 96px;
-    font-size: 18px;
-  }
-
-  .hero .actions {
-    align-self: start;
-    margin-top: 36px;
-  }
-
-  .services__grid {
-    grid-template-areas: "title slot" "list slot";
-    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 48px;
-  }
-
-  .services .slot {
-    height: 520px;
-    margin-top: 0;
-  }
-
-  .layers {
-    margin-top: 48px;
-  }
-
-  .layers p {
-    font-size: 16px;
-  }
-
-  .project__grid {
-    grid-template-areas: "head slot" "body slot";
-    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 48px;
-  }
-
-  .project .slot {
-    height: 560px;
-    margin-top: 0;
-  }
-
-  .project__head p {
-    font-size: 18px;
-  }
-
-  .project__body {
-    grid-template-columns: 200px 1fr;
-    gap: 32px;
-    margin-top: 48px;
-  }
-
-  .device {
-    width: 200px;
-    height: 406px;
-    border-radius: 30px;
-  }
-
-  .project__text > p:first-child {
-    font-size: 17px;
-  }
-
-  .tech {
-    font-size: 15px;
-  }
-
-  [data-mode="fallback"] .project__grid {
-    grid-template-areas: "head" "body";
-    grid-template-columns: minmax(0, 760px);
+    padding-block: 128px;
   }
 
   .steps {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
+    gap: 48px;
     max-width: 1100px;
-    margin-top: 48px;
+    margin-top: 56px;
+  }
+}
+
+/* Fallback: the same story as a plain page with stills of the 3D. */
+.hero-still {
+  padding-top: 96px;
+}
+
+.hero-still .wrap,
+.split > div {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.shot {
+  width: min(100%, 420px);
+}
+
+.list {
+  display: grid;
+  gap: 24px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.list p {
+  margin-top: 6px;
+  color: var(--mist);
+}
+
+.split {
+  display: grid;
+  gap: 28px;
+}
+
+.project-still {
+  margin-top: 48px;
+}
+
+@media (min-width: 900px) {
+  .hero-still .wrap,
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 64px;
   }
 
-  .steps li:not(:last-child)::after {
-    display: none;
+  .hero-still .shot {
+    grid-row: 1 / span 4;
+    grid-column: 2;
   }
+}
 
-  .contact .lead {
-    font-size: 18px;
-  }
+/* Dev-only still capture (see three/Experience). */
+html.still,
+html.still body {
+  background: transparent;
+}
+
+html.still .seq__overlay,
+html.still .nav {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;
   }
-}
-
-/* Fallback still: the captured exploded phone, callouts laid out in CSS (no canvas). */
-.still {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-}
-
-.still__frame {
-  position: relative;
-  height: 100%;
-  aspect-ratio: 434 / 602;
-  max-width: 64%;
-}
-
-.still__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.still__callout .callout__dot {
-  top: calc(var(--y) - 3px);
-  left: calc(var(--x) - 3px);
-}
-
-.still__callout .callout__line {
-  top: var(--y);
-  left: var(--x);
-  width: calc(100% - var(--x) + 8px);
-  transform: none;
-}
-
-.still__callout .callout__label {
-  top: calc(var(--y) - 10px);
-  left: calc(100% + 18px);
 }

@@ -1,14 +1,11 @@
 import { useFrame } from "@react-three/fiber"
 import { useMemo, useRef } from "react"
-import { MathUtils, type Group } from "three"
-import { dress, plate } from "./look"
+import type { Group } from "three"
+import { dress } from "./look"
 import { Model, type RigProps } from "./Model"
-import { box, group, parts } from "./parts"
-import { callouts, footprint, layoutFor, onScreen, place, rightCorner, slotOnScreen, slotProgress, writeCallouts, type Footprint } from "./stage"
-
-// Labeled groups top to bottom (Copertina, Biografia, Poesie, Libri), then the unlabeled back cover.
-const LAYERS = [["cover_front"], ["pages_5", "pages_4"], ["pages_3", "pages_2"], ["pages_1", "pages_0"], ["cover_back"]] as const
-const GAP = 0.36
+import { useReady } from "./Warmup"
+import { box, group } from "./parts"
+import { BOOK_AT, rig } from "./rig"
 
 // Origins sit on the spine (x = 0), the book spans x 0..1.
 function placeholder() {
@@ -21,70 +18,51 @@ function placeholder() {
   )
 }
 
-function makeBookRig(key: string) {
-  return function BookRig({ root }: RigProps) {
-    const outer = useRef<Group>(null)
-    const { layers, spine } = useMemo(() => {
-      dress(root)
-      const cover = root.getObjectByName("cover_front")
-      if (cover && !cover.userData.titled) {
-        // Gold title bar and a thin rule near the top edge, like the site's header.
-        cover.userData.titled = true
-        const bar = plate(0.56, 0.13, "#cfab59")
-        bar.position.set(0.52, 0.45, 0.0155)
-        const rule = plate(0.4, 0.025, "#6d6556")
-        rule.position.set(0.44, 0.3, 0.0155)
-        cover.add(bar, rule)
-      }
-      return { layers: LAYERS.map((names) => parts(root, names)), spine: root.getObjectByName("spine") }
-    }, [root])
-    const state = useRef({ explode: 0, fp: undefined as Footprint | undefined })
+// How far each leaf swings around the spine when fully open (radians): the cover and the first page
+// go over to the left, the next pages lift just enough to fan.
+const SWING: Record<string, number> = { cover_front: 2.75, pages_5: 2.6, pages_4: 0.1, pages_3: 0.06, pages_2: 0.03 }
 
-    useFrame(({ camera, size }, delta) => {
-      const g = outer.current
-      const rect = slotOnScreen(key)
-      if (!g || !rect) return
-      const s = state.current
-      const apply = (amount: number) =>
-        layers.forEach((layer, i) => {
-          for (const { object, rest } of layer) object.position.z = rest.z + (LAYERS.length - 1 - i) * GAP * amount
-        })
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-      if (!s.fp) {
-        apply(1)
-        g.position.set(0, 0, 0)
-        g.scale.setScalar(1)
-        s.fp = footprint(g, camera)
-      }
-
-      s.explode = MathUtils.damp(s.explode, MathUtils.smoothstep(slotProgress(key, size), 0.2, 0.45), 8, delta)
-      apply(s.explode)
-      if (spine) spine.visible = s.explode < 0.05
-
-      const layout = layoutFor(size)
-      place(g, s.fp, rect, layout.fx, layout.maxW, camera, size)
-      g.visible = onScreen(rect, size)
-      g.updateMatrixWorld(true)
-
-      const anchors = layers.slice(0, 4).map((layer) => rightCorner(layer[0].object, camera, size))
-      anchors.forEach((a) => (a[0] -= 8))
-      const opacity = g.visible ? MathUtils.smoothstep(s.explode, 0.4, 0.75) : 0
-      writeCallouts(callouts[key] ?? [], anchors, rect.x + rect.w * layout.column, opacity, 38)
+/** Rises out of the phone screen closed, opens, closes and sinks back in. */
+function BookRig({ root }: RigProps) {
+  const outer = useRef<Group>(null)
+  const inner = useRef<Group>(null)
+  const leaves = useMemo(() => {
+    dress(root)
+    return Object.entries(SWING).flatMap(([name, angle]) => {
+      const object = root.getObjectByName(name)
+      return object ? [{ object, angle }] : []
     })
+  }, [root])
 
-    return (
-      <group ref={outer}>
-        <group rotation={[-Math.PI / 2, 0, 0]}>
-          <group position={[-0.5, 0, 0]}>
-            <primitive object={root} />
-          </group>
-        </group>
+  useReady()
+  useFrame(() => {
+    const g = outer.current
+    const c = inner.current
+    if (!g || !c) return
+    const { bookOut: e, bookOpen: open } = rig.frame
+    g.visible = e > 0.002
+    if (!g.visible) return
+    const s = rig.screen
+    g.position.set(lerp(s.x, BOOK_AT.x, e), lerp(s.y, BOOK_AT.y, e), lerp(s.z, BOOK_AT.z, e))
+    g.scale.setScalar(lerp(0.1, 1, e))
+    // Closed it shows a little of its thickness; open it lies square to the viewer, tipped back a touch.
+    g.rotation.set(lerp(-0.1, -0.28, open), lerp(0.42, 0.06, open), 0)
+    // Keep the visible book centered: closed it spans 0..1, open about -0.9..1.
+    c.position.x = lerp(-0.5, -0.05, open)
+    for (const { object, angle } of leaves) object.rotation.y = -angle * open
+  })
+
+  return (
+    <group ref={outer} visible={false}>
+      <group ref={inner}>
+        <primitive object={root} />
       </group>
-    )
-  }
+    </group>
+  )
 }
 
-export default function BookScene({ url, progressKey }: { url: string; progressKey: string }) {
-  const Rig = useMemo(() => makeBookRig(progressKey), [progressKey])
-  return <Model url={url} placeholder={placeholder} Rig={Rig} />
+export default function BookScene({ url }: { url: string }) {
+  return <Model url={url} placeholder={placeholder} Rig={BookRig} />
 }

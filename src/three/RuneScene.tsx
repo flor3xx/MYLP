@@ -1,37 +1,23 @@
 import { useFrame } from "@react-three/fiber"
 import { useMemo, useRef } from "react"
-import { MathUtils, Mesh, MeshStandardMaterial, Object3D, Vector3, type Group } from "three"
+import { Mesh, MeshStandardMaterial, Vector3, type Group } from "three"
+import { sequence, writeColumn } from "../app/sequence"
+import { runeText } from "../app/timeline"
 import { dress } from "./look"
 import { Model, type RigProps } from "./Model"
+import { useReady } from "./Warmup"
 import { box, group, parts } from "./parts"
-import {
-  CAMERA_DIR,
-  callouts,
-  footprint,
-  layoutFor,
-  onScreen,
-  place,
-  slotOnScreen,
-  slotProgress,
-  toScreen,
-  writeCallouts,
-  type Footprint,
-} from "./stage"
+import { RUNE_AT, rig, toScreen } from "./rig"
 
-const PUSH = 0.32
+const PUSH = 0.34
 // Top-level shard nodes only: multi-material shards also have `shard_00_1`-style child meshes.
 const SHARDS = Array.from({ length: 10 }, (_, i) => `shard_${String(i).padStart(2, "0")}`)
-const world = new Vector3()
 // Shards on the right of the rune that carry the four callouts, top to bottom.
 const LABELED = ["shard_02", "shard_01", "shard_09", "shard_08"]
+const world = new Vector3()
+const anchors: [number, number][] = LABELED.map(() => [0, 0])
 
-// Faces the camera, tipped back a little so the shard thickness shows.
-const FACING = (() => {
-  const o = new Object3D()
-  o.lookAt(CAMERA_DIR)
-  o.rotateX(-0.42)
-  return o.quaternion.clone()
-})()
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 // Shard origins sit at their own centers, so "outward" is the rest position direction.
 function placeholder() {
@@ -44,67 +30,57 @@ function placeholder() {
   return group(core, ...shards)
 }
 
-function makeRuneRig(key: string) {
-  return function RuneRig({ root }: RigProps) {
-    const outer = useRef<Group>(null)
-    const { shards, core, glow, labeled } = useMemo(() => {
-      dress(root)
-      const core = root.getObjectByName("core")
-      // The core gets its own material so its glow can follow the scroll.
-      const glow = core instanceof Mesh ? (core.material as MeshStandardMaterial).clone() : undefined
-      if (core instanceof Mesh && glow) core.material = glow
-      const shards = parts(root, SHARDS)
-      return { shards, core, glow, labeled: LABELED.map((n) => root.getObjectByName(n)) }
-    }, [root])
-    const state = useRef({ burst: 0, fp: undefined as Footprint | undefined })
+/** Comes out of the phone whole, then shatters around its glowing core. */
+function RuneRig({ root }: RigProps) {
+  const outer = useRef<Group>(null)
+  const { shards, core, glow, labeled } = useMemo(() => {
+    dress(root)
+    const core = root.getObjectByName("core")
+    const glow = core instanceof Mesh && core.material instanceof MeshStandardMaterial ? core.material : undefined
+    if (glow) {
+      glow.emissive.set("#f2b544")
+      glow.color.set("#f2b544")
+    }
+    return { shards: parts(root, SHARDS), core, glow, labeled: LABELED.map((n) => root.getObjectByName(n)) }
+  }, [root])
 
-    useFrame(({ camera, size }, delta) => {
-      const g = outer.current
-      const rect = slotOnScreen(key)
-      if (!g || !rect) return
-      const s = state.current
-      const apply = (amount: number) => {
-        for (const { object, rest } of shards) {
-          const len = Math.hypot(rest.x, rest.y)
-          // shard_00 sits in the middle: it lifts toward the viewer instead.
-          if (len < 0.1) object.position.set(rest.x, rest.y + amount * 0.5, rest.z + amount * 1.0)
-          else object.position.set(rest.x + (rest.x / len) * PUSH * amount, rest.y + (rest.y / len) * PUSH * amount, rest.z)
-        }
+  useReady()
+  useFrame(({ camera, size }) => {
+    const g = outer.current
+    if (!g) return
+    const { runeOut: e, runeBurst: burst } = rig.frame
+    g.visible = e > 0.002
+    const opacity = g.visible ? runeText(rig.p) : 0
+    if (g.visible) {
+      const s = rig.screen
+      g.position.set(lerp(s.x, RUNE_AT.x, e), lerp(s.y, RUNE_AT.y, e), lerp(s.z, RUNE_AT.z, e))
+      g.scale.setScalar(lerp(0.08, 0.9, e))
+      // Faces the viewer, turned a little so the shard thickness shows.
+      g.rotation.set(-0.22, -0.38 + 0.12 * burst, 0)
+      for (const { object, rest } of shards) {
+        const len = Math.hypot(rest.x, rest.y)
+        // shard_00 sits in the middle: it comes toward the viewer instead.
+        if (len < 0.1) object.position.set(rest.x, rest.y + burst * 0.1, rest.z + burst * 0.75)
+        else object.position.set(rest.x + (rest.x / len) * PUSH * burst, rest.y + (rest.y / len) * PUSH * burst, rest.z)
       }
-
-      if (!s.fp) {
-        apply(1)
-        g.position.set(0, 0, 0)
-        g.scale.setScalar(1)
-        s.fp = footprint(g, camera)
-      }
-
-      s.burst = MathUtils.damp(s.burst, MathUtils.smoothstep(slotProgress(key, size), 0.2, 0.45), 8, delta)
-      apply(s.burst)
-      if (core) core.visible = s.burst > 0.04
-      if (glow) glow.emissiveIntensity = 0.4 + s.burst * 1.6
-
-      const layout = layoutFor(size)
-      place(g, s.fp, rect, layout.fx, layout.maxW, camera, size)
-      g.visible = onScreen(rect, size)
+      if (core) core.visible = burst > 0.04
+      if (glow) glow.emissiveIntensity = 0.3 + burst * 1.1
       g.updateMatrixWorld(true)
+      labeled.forEach((o, i) => {
+        if (o) toScreen(o.getWorldPosition(world), camera, size.width, size.height, anchors[i])
+      })
+    }
+    const column = size.width * (rig.mobile ? 0.7 : 0.48)
+    writeColumn(sequence.rune, anchors, column, opacity, 30)
+  })
 
-      const anchors = labeled.map((o) => (o ? toScreen(o.getWorldPosition(world), camera, size) : [0, 0]) as [number, number])
-      const opacity = g.visible ? MathUtils.smoothstep(s.burst, 0.4, 0.75) : 0
-      writeCallouts(callouts[key] ?? [], anchors, rect.x + rect.w * layout.column, opacity, 30)
-    })
-
-    return (
-      <group ref={outer}>
-        <group quaternion={FACING}>
-          <primitive object={root} />
-        </group>
-      </group>
-    )
-  }
+  return (
+    <group ref={outer} visible={false}>
+      <primitive object={root} />
+    </group>
+  )
 }
 
-export default function RuneScene({ url, progressKey }: { url: string; progressKey: string }) {
-  const Rig = useMemo(() => makeRuneRig(progressKey), [progressKey])
-  return <Model url={url} placeholder={placeholder} Rig={Rig} />
+export default function RuneScene({ url }: { url: string }) {
+  return <Model url={url} placeholder={placeholder} Rig={RuneRig} />
 }

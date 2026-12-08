@@ -1,40 +1,62 @@
-import { Canvas } from "@react-three/fiber"
+import { Environment, Lightformer } from "@react-three/drei"
+import { Canvas, useFrame } from "@react-three/fiber"
 import Lenis from "lenis"
 import "lenis/dist/lenis.css"
-import { useEffect, useState } from "react"
-import type { Callout, Translation } from "../data/translations"
+import { useEffect, useRef, useState } from "react"
+import { Vector3, type PointLight } from "three"
+import { projects } from "../data/copy/projects"
 import BookScene from "./BookScene"
+import { Director, FOV } from "./Director"
+import { rig } from "./rig"
+import { Warmup } from "./Warmup"
 import PhoneScene from "./PhoneScene"
 import RuneScene from "./RuneScene"
-import { CAMERA_POSITION, callouts, FOV, measureSlots } from "./stage"
 
-/** HTML callouts for one act; the rig writes their transforms every frame through the registry. */
-function CalloutSet({ id, items }: { id: string; items: readonly Callout[] }) {
-  const set = (callouts[id] ??= [])
-  return items.map((item, i) => (
-    <div
-      key={item.name}
-      className="callout"
-      style={{ opacity: 0 }}
-      ref={(root) => {
-        set[i] = root
-          ? { root, line: root.children[1] as HTMLElement, label: root.children[2] as HTMLElement, shown: false }
-          : undefined
-      }}
-    >
-      <span className="callout__dot" />
-      <span className="callout__line" />
-      <span className="callout__label">
-        <span className="callout__name">{item.name}</span>
-        {item.sub && <span className="callout__sub">{item.sub}</span>}
-      </span>
-    </div>
-  ))
+const [book, rune] = projects.it.items
+
+// Dev-only: `?still` drops the page background and the overlay, to capture the fallback stills.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("still")
+
+/**
+ * Studio light baked once into a small cube map (no HDR download, no per-frame cost):
+ * one large soft key, thin strips that run along the metal edges, a cool back panel.
+ */
+function Studio() {
+  return (
+    <Environment resolution={256} frames={1} environmentIntensity={1.1}>
+      <Lightformer form="rect" intensity={2.4} position={[-3, 3, 4]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={5} position={[4, 0, 2]} scale={[0.25, 8, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={3} position={[-4.5, 0, 0.5]} scale={[0.25, 8, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={2} position={[0, 5, 0.5]} scale={[8, 0.3, 1]} target={[0, 0, 0]} />
+      {/* Broad, faint panel behind the viewer: a soft sheen on anything glossy that faces the camera. */}
+      <Lightformer form="rect" intensity={0.5} position={[0, 0.5, 6]} scale={[10, 6, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={0.8} color="#9fdfe6" position={[0, 1, -4]} scale={[6, 3, 1]} target={[0, 0, 0]} />
+    </Environment>
+  )
 }
 
-export default function Experience({ copy }: { copy: Translation }) {
+/** A soft light that rides with the camera target, so whatever is in focus is lit from the front. */
+function FocusLight() {
+  const light = useRef<PointLight>(null)
+  useFrame(() => {
+    const l = light.current
+    if (!l) return
+    const f = rig.frame
+    let fsum = 0
+    for (const w of f.focus) fsum += w
+    l.position.copy(rig.target).add(OFFSET)
+    l.intensity = 6 * Math.min(1, fsum + f.bookOut + f.runeOut)
+  })
+  return <pointLight ref={light} intensity={0} distance={6} decay={2} />
+}
+// Well off to the side: lights the part without a hotspot reflecting straight back at the camera.
+const OFFSET = new Vector3(2.2, 1.4, 0.4)
+
+/** The canvas of the pinned sequence. Lives in the sticky stage; renders only while the stage is on screen. */
+export default function Experience() {
+  const host = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
   const [hidden, setHidden] = useState(() => document.hidden)
-  const [book, rune] = copy.projects.items
 
   useEffect(() => {
     const onChange = () => setHidden(document.hidden)
@@ -42,47 +64,41 @@ export default function Experience({ copy }: { copy: Translation }) {
     return () => document.removeEventListener("visibilitychange", onChange)
   }, [])
 
-  // Smooth scroll only on the 3D path: it is what keeps the scroll-driven scenes fluid.
+  useEffect(() => {
+    const el = host.current?.closest(".seq")
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // Smooth scroll only on the 3D path: it is what keeps the scroll-driven sequence fluid.
   useEffect(() => {
     const lenis = new Lenis({ autoRaf: true, anchors: true })
     return () => lenis.destroy()
   }, [])
 
-  // Slots move when fonts load, the language changes or the window resizes: body size changes cover all three.
-  useEffect(() => {
-    measureSlots()
-    const observer = new ResizeObserver(measureSlots)
-    observer.observe(document.body)
-    window.addEventListener("resize", measureSlots)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("resize", measureSlots)
-    }
-  }, [copy])
-
   return (
-    <>
-      <div className="stage" aria-hidden="true">
-        <Canvas
-          flat
-          dpr={[1, 1.75]}
-          frameloop={hidden ? "never" : "always"}
-          camera={{ fov: FOV, near: 1, far: 40, position: CAMERA_POSITION }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
-        >
-          <ambientLight intensity={1.1} />
-          <directionalLight position={[2, 6, 3]} intensity={1.4} />
-          <PhoneScene />
-          <BookScene url={book.model} progressKey={book.slug} />
-          <RuneScene url={rune.model} progressKey={rune.slug} />
-        </Canvas>
-      </div>
-      <div className="callouts" aria-hidden="true">
-        <CalloutSet id="hero" items={copy.hero.callouts} />
-        <CalloutSet id={book.slug} items={book.callouts} />
-        <CalloutSet id={rune.slug} items={rune.callouts} />
-      </div>
-    </>
+    <div ref={host} className="seq__gl" aria-hidden="true">
+      <Canvas
+        dpr={[1, 1.75]}
+        frameloop={hidden || !visible ? "never" : "always"}
+        camera={{ fov: FOV, near: 0.1, far: 60, position: [0, 0, 8] }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      >
+        <Studio />
+        <ambientLight intensity={0.35} />
+        <FocusLight />
+        {/* Key from the side: on parts turned square to the camera its highlight falls outside the frame. */}
+        <directionalLight position={[5, 3, 0.5]} intensity={1.6} />
+        {/* Cool rim from behind, so dark edges separate from the night background. */}
+        <directionalLight position={[-3, 2, -4]} intensity={1.2} color="#9fdfe6" />
+        <Director />
+        <PhoneScene />
+        <BookScene url={book.model} />
+        <RuneScene url={rune.model} />
+        <Warmup />
+      </Canvas>
+    </div>
   )
 }

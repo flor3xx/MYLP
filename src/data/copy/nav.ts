@@ -2,21 +2,9 @@ import type { Language, Translation } from "./types"
 
 export const nav: Record<Language, Translation["nav"]> = {
   it: {
-    links: [
-      { label: "Cosa faccio", href: "#cosa-faccio" },
-      { label: "Progetti", href: "#progetti" },
-      { label: "Metodo", href: "#metodo" },
-    ],
-    ariaLabel: "Sezioni della pagina",
     languageToggle: "Switch to English",
   },
   en: {
-    links: [
-      { label: "What I do", href: "#cosa-faccio" },
-      { label: "Projects", href: "#progetti" },
-      { label: "Process", href: "#metodo" },
-    ],
-    ariaLabel: "Page sections",
     languageToggle: "Passa all'italiano",
   },
 }
