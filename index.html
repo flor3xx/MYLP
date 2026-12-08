@@ -29,6 +29,29 @@
       content="Progetto e costruisco siti, web app ed esperienze 3D pensate prima di tutto per il telefono."
     />
 
+    <script>
+      // 3D path only (same rules as src/app/useCapabilities.ts): fetch the hero still and the phone
+      // model in parallel with the main bundle instead of after it. No modulepreload for the 3D chunk:
+      // measured, it delayed first paint by ~0.35s on slow 4G to win only ~0.15s on the 3D.
+      ;(function () {
+        var n = navigator, c = n.connection, q = new URLSearchParams(location.search).get("mode")
+        var weak = (c && c.saveData) || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 2)
+        var still = matchMedia("(prefers-reduced-motion: reduce)").matches || !window.WebGLRenderingContext
+        if (q === "fallback" || (q !== "full3d" && (weak || still))) return
+        var add = function (href, as, cors) {
+          var l = document.createElement("link")
+          l.rel = "preload"
+          l.href = href
+          l.as = as
+          if (cors) l.crossOrigin = "anonymous"
+          // The still is the hero image; the 3D downloads must not slow the main bundle (first paint).
+          l.setAttribute("fetchpriority", as === "image" ? "high" : "low")
+          document.head.appendChild(l)
+        }
+        add("/media/phone-assembled.webp", "image")
+        add("/models/phone.glb", "fetch", true)
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -32,13 +32,6 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
   return t
 }
 
-/** GLB UVs are not flipped. */
-function glbTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const t = canvasTexture(w, h, draw)
-  t.flipY = false
-  return t
-}
-
 /** Draws once now and again when Archivo has loaded, so canvas text never stays in a fallback face. */
 function withFonts(t: CanvasTexture, redraw: () => void) {
   document.fonts?.load("700 40px Archivo").then(() => {
@@ -92,17 +85,23 @@ function screenPage() {
   return withFonts(t, draw)
 }
 
-/** Dark battery label with small grey print. */
+/** Dark battery label with small grey print, in separate lines. */
 const batteryLabel = () =>
-  glbTexture(512, 512, (g) => {
-    g.fillStyle = "#20252e"
-    g.fillRect(0, 0, 512, 512)
+  canvasTexture(512, 700, (g) => {
+    g.fillStyle = "#1c2129"
+    g.fillRect(0, 0, 512, 700)
+    g.strokeStyle = "#3a4250"
+    g.lineWidth = 2
+    g.strokeRect(24, 24, 464, 652)
     g.fillStyle = "#8c9ab3"
-    g.font = "500 22px Archivo, system-ui, sans-serif"
-    g.fillText("Li-ion polymer", 40, 90)
-    g.font = "400 16px Archivo, system-ui, sans-serif"
-    g.fillText("3.87 V", 40, 124)
-    g.fillRect(40, 150, 160, 1)
+    g.font = "600 34px Archivo, system-ui, sans-serif"
+    g.fillText("Li-ion Polymer", 56, 120)
+    g.font = "400 24px Archivo, system-ui, sans-serif"
+    g.fillText("3.87 V", 56, 170)
+    g.fillText("4422 mAh", 56, 206)
+    g.fillRect(56, 240, 220, 2)
+    g.font = "400 18px Archivo, system-ui, sans-serif"
+    g.fillText("Rechargeable", 56, 600)
   })
 
 /** Gold title and a thin gold frame on the black cover, like the site's header. */
@@ -163,11 +162,9 @@ function patch(material: Material, mesh: Mesh): Material {
     })
   }
   if (m instanceof MeshPhysicalMaterial && m.transmission > 0) m.transmission = 0
-  if (name === "m_battery_label") {
-    m.map = batteryLabel()
-    m.color.set("#ffffff")
-    m.roughness = 0.6
-  }
+  if (name === "m_battery_label") m.color.set("#1c2129")
+  // A touch lighter than the file's near-black so traces and pads read in focus.
+  if (name === "m_pcb") m.color.set("#183626")
   // Near-black pouch reads as a hole once it faces the camera: lift it to dark slate.
   if (name === "m_battery") m.color.set("#2a303a")
   if (name === "m_lens") m.envMapIntensity = 0.35
@@ -225,6 +222,18 @@ export function dress(root: Object3D) {
   })
   for (const mesh of meshes) {
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => patch(m, mesh)) : patch(mesh.material, mesh)
+  }
+  // The file prints its battery label on the back face; the battery turns its front to the viewer
+  // in focus, so the label is repeated as a thin plate on the front.
+  const label = meshes.find((m) => (m.material as Material).name === "M_battery_label")
+  const pouch = meshes.find((m) => (m.material as Material).name === "M_battery")
+  if (label?.parent && pouch) {
+    label.geometry.computeBoundingBox()
+    pouch.geometry.computeBoundingBox()
+    const box = label.geometry.boundingBox!
+    const art = plane(box.max.x - box.min.x, box.max.y - box.min.y, new MeshStandardMaterial({ map: batteryLabel(), roughness: 0.6 }))
+    art.position.set((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, pouch.geometry.boundingBox!.max.z + 0.0006)
+    label.parent.add(art)
   }
   // Book art sits just above the faces it decorates (origins on the spine, x 0..1).
   const cover = root.getObjectByName("cover_front")

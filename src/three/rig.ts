@@ -11,15 +11,14 @@ export const rig = {
   frame: createFrame(),
   /** World point of the focused phone part(s), written by the phone rig, followed by the camera. */
   focus: new Vector3(),
-  /** Size of the focused part(s), world units: the camera frames it. */
-  focusExtent: 1.5,
+  /** Size of the focused part(s) in its face plane, world units: the camera frames it. */
+  focusW: 0.75,
+  focusH: 1.5,
   /** World point of the phone screen: where the book and the rune come out. */
   screen: new Vector3(0, 0, 0.07),
   mobile: true,
   /** Camera target before framing pan: the object in focus. */
   target: new Vector3(),
-  /** Rigs that have their model: warm-up waits for all three. */
-  ready: 0,
 }
 
 /** Where the book and the rune settle, in front of and above the receded phone. */

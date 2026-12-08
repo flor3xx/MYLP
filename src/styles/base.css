@@ -225,6 +225,39 @@ ul {
   pointer-events: none;
 }
 
+/* Hero still, framed like the 3D hero phone (720x900 capture, phone 66% of its height). */
+.seq__still {
+  position: absolute;
+  top: 22.9svh;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 63.6svh;
+  transform: translateX(-50%);
+  transition: opacity 400ms ease;
+}
+
+.seq__gl {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.is-live .seq__gl {
+  opacity: 1;
+}
+
+.is-live .seq__still {
+  opacity: 0 !important;
+}
+
+@media (min-width: 900px) {
+  .seq__still {
+    top: 0;
+    left: 70%;
+    height: 100svh;
+  }
+}
+
 .beat {
   position: absolute;
   pointer-events: none;
@@ -272,15 +305,16 @@ ul {
 }
 
 /* Topic sentence: same place as the project text. */
+/* Right under the focused part (it fills the upper half), not glued to the bottom. */
 .beat--topic {
+  top: 56svh;
   right: var(--pad);
-  bottom: 40px;
   left: var(--pad);
 }
 
 .beat--topic .lead {
   color: var(--ink);
-  font-size: 18px;
+  font-size: 16px;
   max-width: 22em;
 }
 
@@ -301,6 +335,17 @@ ul {
     top: 50%;
     left: 60%;
     font-size: 32px;
+  }
+
+  .callout__label {
+    top: -14px;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .callout__name {
+    font-size: 24px;
+    line-height: 28px;
   }
 
   .beat--topic {
@@ -354,17 +399,25 @@ ul {
 
 .callout__label {
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 0;
-  white-space: nowrap;
+  width: max-content;
+  /* Mobile: the column right of the part is narrow, a long name takes two lines. */
+  max-width: calc(31vw - 8px);
   will-change: transform;
+}
+
+/* Rune names are short: one line each, so the stacked labels never collide. */
+.rune-callouts .callout__label {
+  max-width: none;
+  white-space: nowrap;
 }
 
 .callout__name {
   display: block;
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 24px;
 }
 
 .callout__sub {
@@ -509,6 +562,7 @@ html.still body {
   background: transparent;
 }
 
+html.still .seq__still,
 html.still .seq__overlay,
 html.still .nav {
   display: none;

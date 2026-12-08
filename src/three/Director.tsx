@@ -20,16 +20,16 @@ type Views = Record<"hero" | "exploded" | "focus" | "front" | "book" | "rune", V
 const MOBILE: Views = {
   hero: { fx: 0.5, fy: 0.56, fw: 0.7, fh: 0.42, w: 0.8, h: 1.55 },
   exploded: { fx: 0.5, fy: 0.44, fw: 0.92, fh: 0.6, w: 1.5, h: 2.5 },
-  focus: { fx: 0.36, fy: 0.32, fw: 0.56, fh: 0.42, w: 1.3, h: 1.7 },
+  focus: { fx: 0.36, fy: 0.3, fw: 0.6, fh: 0.4, w: 0.75, h: 1.5 },
   front: { fx: 0.5, fy: 0.4, fw: 0.6, fh: 0.46, w: 0.8, h: 1.55 },
   book: { fx: 0.5, fy: 0.34, fw: 0.84, fh: 0.44, w: 2.4, h: 1.6 },
-  rune: { fx: 0.36, fy: 0.33, fw: 0.62, fh: 0.42, w: 1.9, h: 1.9 },
+  rune: { fx: 0.31, fy: 0.3, fw: 0.5, fh: 0.4, w: 1.9, h: 1.9 },
 }
 // Desktop: object left of center, text in a right column.
 const DESKTOP: Views = {
   hero: { fx: 0.7, fy: 0.52, fw: 0.3, fh: 0.66, w: 0.8, h: 1.55 },
   exploded: { fx: 0.55, fy: 0.5, fw: 0.5, fh: 0.8, w: 1.5, h: 2.5 },
-  focus: { fx: 0.36, fy: 0.46, fw: 0.36, fh: 0.6, w: 1.3, h: 1.7 },
+  focus: { fx: 0.36, fy: 0.46, fw: 0.4, fh: 0.62, w: 0.75, h: 1.5 },
   front: { fx: 0.42, fy: 0.5, fw: 0.4, fh: 0.64, w: 0.8, h: 1.55 },
   book: { fx: 0.34, fy: 0.5, fw: 0.46, fh: 0.62, w: 2.1, h: 1.6 },
   rune: { fx: 0.27, fy: 0.5, fw: 0.36, fh: 0.62, w: 1.9, h: 1.9 },
@@ -62,8 +62,9 @@ export function Director() {
 
     let fsum = 0
     for (const w of f.focus) fsum += w
-    // Frame the part in focus by its own size: a small board gets as much room as the whole glass.
-    V.focus.w = V.focus.h = Math.max(0.75, rig.focusExtent * 1.05)
+    // Frame the part in focus by its own bounds: a small board fills as much of the screen as the glass.
+    V.focus.w = Math.max(0.3, rig.focusW * 1.08)
+    V.focus.h = Math.max(0.3, rig.focusH * 1.08)
     Object.assign(view, V.hero)
     mix(V.exploded, f.tilt)
     mix(V.focus, fsum)

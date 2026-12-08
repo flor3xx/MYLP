@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { calloutEl, measureSequence, readProgress, sequence, writeBeats } from "../app/sequence"
 import { BEAT_AT, type BeatId } from "../app/timeline"
 import { MAILTO } from "../data/content"
+import { PHONE } from "../data/copy/projects"
 import type { Translation } from "../data/translations"
 
 /** Registers a beat element so the scroll driver can fade it. */
@@ -56,7 +57,20 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
   return (
     <section id="top" ref={root} className="seq">
       <div className="seq__stage">
-        <div className="seq__canvas">{children}</div>
+        <div className="seq__canvas">
+          {/* The phone is on screen at once; the canvas fades in over it after its first frame. */}
+          <img
+            className="seq__still"
+            ref={beat("still")}
+            src={PHONE.assembled}
+            alt=""
+            width={720}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+          />
+          {children}
+        </div>
 
         <div className="seq__overlay">
           <div className="beat beat--hero is-on" ref={beat("hero")} onFocus={reveal("hero")}>
