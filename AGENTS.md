@@ -6,7 +6,7 @@
   websites, web apps, and 3D & motion work. Branch `redesign-3d` turns it into a
   scroll-driven 3D page with a small portfolio of real projects.
 - Stack: **Vite 8 + React 19 + TypeScript 6**, `oxlint`, plain CSS. 3D: `three`,
-  `@react-three/fiber`, `@react-three/drei`. Smooth scroll: `lenis` (3D path only). Analytics: `@vercel/analytics`. No router, backend, or CMS.
+  `@react-three/fiber` (no drei: the GLTF loader and meshopt decoder come from `three/addons`). Smooth scroll: `lenis` (3D path only). Analytics: `@vercel/analytics`. No router, backend, or CMS.
 - One pinned scroll sequence (`#top`, `sections/Sequence.tsx`): hero, the phone exploding,
   four focused parts (services), the phone reassembling, the book (Lucio Mior) and the rune
   (Arcanorda) coming out of it. Then two quiet sections: `#metodo` Method, `#contatti` Contact.
@@ -32,8 +32,8 @@ npm run preview   # serves the production build locally
 
 - `src/App.tsx`: reads language (`src/app/language.ts`, a `useSyncExternalStore`
   module store persisted in `localStorage` `mylp-language`) and capabilities; renders
-  Nav + five sections + `<Analytics />`; mounts the lazy `three/Experience` chunk after
-  idle, only in `full3d` mode.
+  Nav + five sections + `<Analytics />`; mounts the lazy `three/Experience` chunk right after
+  the first paint, only in `full3d` mode.
 - `src/app/useCapabilities.ts`: `{ webgl, reducedMotion, lowPower, mode }`, where
   `mode = full3d` only with WebGL, no reduced motion, and no low-power hint
   (`saveData`, `deviceMemory <= 2`, `hardwareConcurrency <= 2`; 4-core phones get 3D).
@@ -42,13 +42,19 @@ npm run preview   # serves the production build locally
   DOM and the 3D: phase windows, beat opacities, focus weights. `src/app/sequence.ts` measures
   the 900svh track on resize, writes `progress` and the beat opacities on scroll (main bundle),
   and holds the callout DOM registry plus `writeCallout`/`writeColumn`. No React state per frame.
-- `src/three/` (lazy chunk): `Experience` (Canvas in the sticky stage, Lenis, drei `Environment`
-  with Lightformers, no HDR download), `Director` (damps progress, samples the timeline, frames
+- Load path: `index.html` preloads `/media/phone-assembled.webp` (high priority) and
+  `/models/phone.glb` (low priority) on the 3D path only. The still sits in the hero stage, framed
+  like the 3D phone, and fades out once the phone rig has drawn its first frame (`.seq.is-live`).
+  Book and rune GLBs load only past progress 0.35. `Warmup` draws each model once more (and in its
+  dimmed state) a few frames after it appears, one model at a time, so no shader stalls later.
+- `src/three/` (lazy chunk): `Experience` (Canvas in the sticky stage, Lenis, a studio environment
+  of light panels prefiltered with `PMREMGenerator`, no HDR download), `Director` (damps progress, samples the timeline, frames
   the camera per phase with mobile/desktop views), `PhoneScene` (parts by node name; missing
   parts skipped; explode by depth order; focused part slides out, turns to the viewer, others
   dim; writes the topic callout), `BookScene`, `RuneScene` (writes the rune callouts), `look.ts`
   (keeps GLB PBR materials, patches glass/screen/book/rune and a few metals; per-part dimming),
-  `Model` (HEAD check + `useGLTF(url, false, true)` with meshopt; placeholder on failure).
+  `Model` (`useLoader(GLTFLoader)` with the bundled meshopt decoder; HEAD check in dev only;
+  placeholder on failure).
 - Dev params: `?p=0.42` pins the progress, `?still` drops background and overlay to capture the
   fallback stills (`/media/phone-assembled|phone-exploded|book-open|rune-shattered.webp`,
   1440x900 viewport, 720x900 clip around the object, transparent, converted to WebP < 120KB).
@@ -69,7 +75,7 @@ npm run preview   # serves the production build locally
 - Sentence case (the main headline is the only uppercase text), no eyebrows, no arrows in
   buttons, no glows or gradients, no entrance animations; motion is scroll-driven.
 - Never more than one callout set on screen; one idea at a time.
-- three / R3F / drei must stay in the lazy chunk; never import them from a module
+- three / R3F must stay in the lazy chunk; never import them from a module
   the initial bundle reaches.
 - Respect `prefers-reduced-motion`: no Lenis, no 3D scene, content stays visible.
 - No emoji, no fake dashboards, no logo walls, no invented numbers or social proof.

@@ -6,7 +6,7 @@ import { FOCUS_PARTS, focusText } from "../app/timeline"
 import { PHONE } from "../data/copy/projects"
 import { dim, dimmables, dress, type Dimmable } from "./look"
 import { Model, type RigProps } from "./Model"
-import { useReady } from "./Warmup"
+import { useWarm } from "./Warmup"
 import { box, group } from "./parts"
 import { rig, toScreen } from "./rig"
 
@@ -30,6 +30,7 @@ const q = new Quaternion()
 const facing = new Quaternion()
 const p = new Vector3()
 const anchor: [number, number] = [0, 0]
+let marked = false
 
 /**
  * The front-most vertex of `object` nearest to (x, y) in root space: the dot always sits on the part,
@@ -64,8 +65,9 @@ type Part = {
   center: Vector3
   dims: Dimmable[]
   restQ: Quaternion
-  /** Largest side, for the camera to frame it when in focus. */
-  extent: number
+  /** Size in the face plane, for the camera to frame it when in focus. */
+  width: number
+  height: number
 }
 
 function PhoneRig({ root }: RigProps) {
@@ -93,15 +95,22 @@ function PhoneRig({ root }: RigProps) {
         center: object.worldToLocal(c.clone()),
         dims: dimmables(object),
         restQ: object.quaternion.clone(),
-        extent: Math.max(s.x, s.y),
+        width: s.x,
+        height: s.y,
       }
     })
   }, [root])
 
-  useReady()
+  useWarm(root)
   useFrame(({ camera, size, clock }) => {
     const g = outer.current
     if (!g) return
+    if (!marked) {
+      marked = true
+      performance.mark("3d-phone")
+      // After this frame is on screen, swap the still for the canvas.
+      requestAnimationFrame(() => document.querySelector(".seq")?.classList.add("is-live"))
+    }
     const f = rig.frame
     let fsum = 0
     for (const w of f.focus) fsum += w
@@ -117,7 +126,8 @@ function PhoneRig({ root }: RigProps) {
     g.updateMatrixWorld()
 
     rig.focus.set(0, 0, 0)
-    rig.focusExtent = 0
+    rig.focusW = 0
+    rig.focusH = 0
     // The part in focus turns to face the viewer: undo the phone's own rotation.
     facing.copy(q).invert()
     for (const part of parts) {
@@ -137,12 +147,14 @@ function PhoneRig({ root }: RigProps) {
       if (w > 0) {
         part.object.updateMatrixWorld()
         rig.focus.addScaledVector(part.object.localToWorld(p.copy(part.center)), w)
-        rig.focusExtent += part.extent * w
+        rig.focusW += part.width * w
+        rig.focusH += part.height * w
       }
     }
     if (fsum > 0.001) {
       rig.focus.divideScalar(fsum)
-      rig.focusExtent /= fsum
+      rig.focusW /= fsum
+      rig.focusH /= fsum
     }
     rig.screen.set(0, 0, 0.07).applyMatrix4(g.matrixWorld)
 
@@ -162,7 +174,7 @@ function PhoneRig({ root }: RigProps) {
       toScreen(part.object.localToWorld(p.copy(part.dot)), camera, W, H, anchor)
       const [ax, ay] = anchor
       // Like the rune: a short, level leader to a label column at the right of the part.
-      if (rig.mobile) writeCallout(el, ax, ay, W * 0.66, MathUtils.clamp(ay, H * 0.12, H * 0.58), o)
+      if (rig.mobile) writeCallout(el, ax, ay, W * 0.69, MathUtils.clamp(ay, H * 0.12, H * 0.5), o)
       else writeCallout(el, ax, ay, W * 0.6, MathUtils.clamp(ay, H * 0.24, H * 0.58), o)
     }
   })

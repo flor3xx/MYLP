@@ -5,7 +5,7 @@ import { sequence, writeColumn } from "../app/sequence"
 import { runeText } from "../app/timeline"
 import { dress } from "./look"
 import { Model, type RigProps } from "./Model"
-import { useReady } from "./Warmup"
+import { useWarm } from "./Warmup"
 import { box, group, parts } from "./parts"
 import { RUNE_AT, rig, toScreen } from "./rig"
 
@@ -44,7 +44,7 @@ function RuneRig({ root }: RigProps) {
     return { shards: parts(root, SHARDS), core, glow, labeled: LABELED.map((n) => root.getObjectByName(n)) }
   }, [root])
 
-  useReady()
+  useWarm(root)
   useFrame(({ camera, size }) => {
     const g = outer.current
     if (!g) return
@@ -70,8 +70,8 @@ function RuneRig({ root }: RigProps) {
         if (o) toScreen(o.getWorldPosition(world), camera, size.width, size.height, anchors[i])
       })
     }
-    const column = size.width * (rig.mobile ? 0.7 : 0.48)
-    writeColumn(sequence.rune, anchors, column, opacity, 30)
+    const column = size.width * (rig.mobile ? 0.6 : 0.48)
+    writeColumn(sequence.rune, anchors, column, opacity, rig.mobile ? 34 : 40)
   })
 
   return (

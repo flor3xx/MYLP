@@ -35,6 +35,8 @@ export const focusText = (p: number, i: number) => {
 /** DOM beats (everything but the callouts) and their opacity windows. */
 export const BEATS = {
   hero: (p: number) => 1 - ramp(p, 0.045, 0.08),
+  /** Still of the phone shown until the first 3D frame; leaves with the hero if scrolled early. */
+  still: (p: number) => 1 - ramp(p, 0.02, 0.06),
   caption: (p: number) => window01(p, 0.628, 0.642, 0.668, 0.682),
   luciomior: (p: number) => window01(p, 0.7, 0.715, 0.83, 0.845),
   arcanorda: (p: number) => ramp(p, 0.875, 0.89),
@@ -48,6 +50,7 @@ export type BeatId = keyof typeof BEATS
 /** Progress at which each beat is fully shown: keyboard focus scrolls there. */
 export const BEAT_AT: Record<BeatId, number> = {
   hero: 0,
+  still: 0,
   caption: 0.655,
   luciomior: 0.8,
   arcanorda: 0.985,

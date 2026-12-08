@@ -9,29 +9,24 @@ import Method from "./sections/Method"
 import Nav from "./sections/Nav"
 import Sequence from "./sections/Sequence"
 
-// three / R3F / drei live only in this chunk.
+// three / R3F live only in this chunk (preloaded from index.html on the 3D path).
 const Experience = lazy(() => import("./three/Experience"))
 
-/** True once the browser is idle after first paint, so the 3D chunk never competes with LCP. */
-function useIdle() {
-  const [idle, setIdle] = useState(false)
+/** True right after the first paint: the 3D chunk starts as soon as the text is on screen. */
+function usePainted() {
+  const [painted, setPainted] = useState(false)
   useEffect(() => {
-    // Safari has no requestIdleCallback.
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 2000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const id = setTimeout(() => setIdle(true), 300)
-    return () => clearTimeout(id)
+    const id = requestAnimationFrame(() => setPainted(true))
+    return () => cancelAnimationFrame(id)
   }, [])
-  return idle
+  return painted
 }
 
 export default function App() {
   const language = useLanguage()
   const copy = t(language)
   const { mode } = useCapabilities()
-  const idle = useIdle()
+  const painted = usePainted()
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -48,7 +43,7 @@ export default function App() {
       <main id="contenuto">
         {mode === "full3d" ? (
           <Sequence copy={copy}>
-            {idle && (
+            {painted && (
               <Suspense fallback={null}>
                 <Experience />
               </Suspense>
