@@ -1,5 +1,7 @@
 import {
+  AdditiveBlending,
   CanvasTexture,
+  MathUtils,
   Color,
   Mesh,
   MeshPhysicalMaterial,
@@ -37,17 +39,70 @@ function glbTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) =>
   return t
 }
 
-/** The phone shows this very page: night background, headline bars, one light button. */
-const screenPage = () =>
-  glbTexture(256, 512, (g) => {
+/** Draws once now and again when Archivo has loaded, so canvas text never stays in a fallback face. */
+function withFonts(t: CanvasTexture, redraw: () => void) {
+  document.fonts?.load("700 40px Archivo").then(() => {
+    redraw()
+    t.needsUpdate = true
+  }, () => {})
+  return t
+}
+
+/** The phone shows a miniature of this very page's hero: nav, capital headline, lead, ink button. */
+function screenPage() {
+  const c = document.createElement("canvas")
+  c.width = 512
+  c.height = 1060
+  const g = c.getContext("2d")!
+  const draw = () => {
     g.fillStyle = "#070b14"
-    g.fillRect(0, 0, 256, 512)
+    g.fillRect(0, 0, 512, 1060)
+    g.textBaseline = "alphabetic"
     g.fillStyle = "#e8f0ff"
-    for (let i = 0; i < 3; i++) g.fillRect(22, 92 + i * 30, i === 2 ? 120 : 200, 20)
+    g.font = "500 17px Archivo, system-ui, sans-serif"
+    g.fillText("Nicolò Florean", 30, 92)
     g.fillStyle = "#8c9ab3"
-    for (let i = 0; i < 2; i++) g.fillRect(22, 212 + i * 16, i ? 150 : 196, 7)
+    g.textAlign = "right"
+    g.fillText("IT / EN", 482, 92)
+    g.textAlign = "left"
+    // Condensed capitals, like the page headline: canvas ignores the wdth axis, so squeeze by scale.
+    g.save()
+    g.scale(0.7, 1)
     g.fillStyle = "#e8f0ff"
-    g.fillRect(22, 420, 118, 34)
+    g.font = "700 82px Archivo, sans-serif"
+    ;["IL TUO SITO,", "SMONTATO E", "COSTRUITO", "MEGLIO."].forEach((line, i) => g.fillText(line, 28 / 0.7, 220 + i * 78))
+    g.restore()
+    g.fillStyle = "#8c9ab3"
+    g.font = "400 19px Archivo, system-ui, sans-serif"
+    g.fillText("Sono Nicolò Florean, sviluppatore.", 30, 800)
+    g.fillText("Siti, web app e 3D per il telefono.", 30, 828)
+    g.fillStyle = "#e8f0ff"
+    g.beginPath()
+    g.roundRect(30, 870, 210, 54, 5)
+    g.fill()
+    g.fillStyle = "#070b14"
+    g.font = "600 19px Archivo, system-ui, sans-serif"
+    g.fillText("Scrivimi una mail", 52, 904)
+  }
+  draw()
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  t.anisotropy = 8
+  t.flipY = false
+  return withFonts(t, draw)
+}
+
+/** Dark battery label with small grey print. */
+const batteryLabel = () =>
+  glbTexture(512, 512, (g) => {
+    g.fillStyle = "#20252e"
+    g.fillRect(0, 0, 512, 512)
+    g.fillStyle = "#8c9ab3"
+    g.font = "500 22px Archivo, system-ui, sans-serif"
+    g.fillText("Li-ion polymer", 40, 90)
+    g.font = "400 16px Archivo, system-ui, sans-serif"
+    g.fillText("3.87 V", 40, 124)
+    g.fillRect(40, 150, 160, 1)
   })
 
 /** Gold title and a thin gold frame on the black cover, like the site's header. */
@@ -92,21 +147,27 @@ function patch(material: Material, mesh: Mesh): Material {
   if (name.includes("glass")) {
     // Clear cover glass: mostly reflections, the screen shows through. Plain alpha instead of
     // transmission, which would cost a second render of the scene every frame.
+    // Additive: only the reflections and a faint cool tint add up over whatever sits behind,
+    // so the glass shows its bevel and streaks without greying the screen.
     return new MeshPhysicalMaterial({
       name: m.name,
-      color: "#8090a8",
-      roughness: 0.04,
+      color: "#1c2a3a",
+      roughness: 0.03,
       metalness: 0,
       clearcoat: 1,
       clearcoatRoughness: 0.02,
       transparent: true,
-      opacity: 0.12,
+      blending: AdditiveBlending,
       depthWrite: false,
-      envMapIntensity: 2.4,
+      envMapIntensity: 4,
     })
   }
   if (m instanceof MeshPhysicalMaterial && m.transmission > 0) m.transmission = 0
-  if (name === "m_battery_label") m.color.set("#3b4352")
+  if (name === "m_battery_label") {
+    m.map = batteryLabel()
+    m.color.set("#ffffff")
+    m.roughness = 0.6
+  }
   // Near-black pouch reads as a hole once it faces the camera: lift it to dark slate.
   if (name === "m_battery") m.color.set("#2a303a")
   if (name === "m_lens") m.envMapIntensity = 0.35
@@ -137,7 +198,8 @@ function patch(material: Material, mesh: Mesh): Material {
   }
   if (name === "m_cover") {
     m.color.set("#0c0a09")
-    m.roughness = 0.6
+    m.roughness = 0.7
+    m.envMapIntensity = 0.25
   }
   if (name === "m_paper") {
     m.color.set("#ede8de")
@@ -218,7 +280,7 @@ export function dim(list: Dimmable[], light: number) {
     m.envMapIntensity = base.env * light
     const see = light < 0.995
     // Dimmed parts nearly vanish, so only the part in focus reads.
-    m.opacity = base.opacity * (see ? Math.max(0.05, light ** 1.4) : 1)
+    m.opacity = base.opacity * (see ? MathUtils.clamp((light - 0.1) / 0.9, 0, 1) ** 1.2 : 1)
     const transparent = base.transparent || see
     // `transparent` picks the shader variant (OPAQUE define): switching needs a program swap, cached after the first.
     if (m.transparent !== transparent) {

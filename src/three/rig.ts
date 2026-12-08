@@ -16,6 +16,10 @@ export const rig = {
   /** World point of the phone screen: where the book and the rune come out. */
   screen: new Vector3(0, 0, 0.07),
   mobile: true,
+  /** Camera target before framing pan: the object in focus. */
+  target: new Vector3(),
+  /** Rigs that have their model: warm-up waits for all three. */
+  ready: 0,
 }
 
 /** Where the book and the rune settle, in front of and above the receded phone. */

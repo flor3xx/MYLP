@@ -32,7 +32,7 @@ export type Translation = {
   services: {
     title: string
     /** One per phone part, in focus order: glass, screen, board, battery. */
-    items: readonly { title: string; copy: string }[]
+    items: readonly { title: string; short: string; copy: string }[]
   }
   projects: {
     title: string

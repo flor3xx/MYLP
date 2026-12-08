@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react"
 import type { Group } from "three"
 import { dress } from "./look"
 import { Model, type RigProps } from "./Model"
+import { useReady } from "./Warmup"
 import { box, group } from "./parts"
 import { BOOK_AT, rig } from "./rig"
 
@@ -35,6 +36,7 @@ function BookRig({ root }: RigProps) {
     })
   }, [root])
 
+  useReady()
   useFrame(() => {
     const g = outer.current
     const c = inner.current

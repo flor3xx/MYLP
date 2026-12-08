@@ -6,6 +6,7 @@ import { FOCUS_PARTS, focusText } from "../app/timeline"
 import { PHONE } from "../data/copy/projects"
 import { dim, dimmables, dress, type Dimmable } from "./look"
 import { Model, type RigProps } from "./Model"
+import { useReady } from "./Warmup"
 import { box, group } from "./parts"
 import { rig, toScreen } from "./rig"
 
@@ -58,9 +59,8 @@ type Part = {
   rest: Vector3
   offset: number
   topic: number
-  /** Callout anchors (label right on desktop, below-left on mobile) and center, in the part's own space. */
+  /** Callout anchor and center, in the part's own space. */
   dot: Vector3
-  dotMobile: Vector3
   center: Vector3
   dims: Dimmable[]
   restQ: Quaternion
@@ -88,8 +88,8 @@ function PhoneRig({ root }: RigProps) {
         offset: (order.indexOf(object) - (order.length - 1) / 2) * GAP,
         topic: FOCUS_PARTS.indexOf(object.name as (typeof FOCUS_PARTS)[number]),
         // Front face, right of center: the side the label sits on.
-        dot: object.worldToLocal(onSurface(object, c.x + s.x * 0.3, c.y + s.y * 0.12)),
-        dotMobile: object.worldToLocal(onSurface(object, c.x - s.x * 0.2, c.y - s.y * 0.3)),
+        // Near the right edge, so the leader to the label column stays short.
+        dot: object.worldToLocal(onSurface(object, c.x + s.x * 0.4, c.y + s.y * 0.15)),
         center: object.worldToLocal(c.clone()),
         dims: dimmables(object),
         restQ: object.quaternion.clone(),
@@ -98,6 +98,7 @@ function PhoneRig({ root }: RigProps) {
     })
   }, [root])
 
+  useReady()
   useFrame(({ camera, size, clock }) => {
     const g = outer.current
     if (!g) return
@@ -130,6 +131,8 @@ function PhoneRig({ root }: RigProps) {
       part.object.quaternion.copy(part.restQ)
       if (w > 0) part.object.quaternion.slerp(facing, 0.7 * w)
       const lit = MathUtils.clamp(1 - fsum + w, 0, 1)
+      // Parts out of focus disappear entirely: one thing on screen at a time.
+      part.object.visible = lit > 0.01
       dim(part.dims, (0.1 + 0.9 * lit + 0.25 * w) * (1 - 0.6 * f.recede) * (1 - 0.9 * f.runeOut))
       if (w > 0) {
         part.object.updateMatrixWorld()
@@ -143,7 +146,7 @@ function PhoneRig({ root }: RigProps) {
     }
     rig.screen.set(0, 0, 0.07).applyMatrix4(g.matrixWorld)
 
-    // One callout per focused part: dot on the part, label in the side column (desktop) or below it (mobile).
+    // One callout per focused part: dot on the part, label in the side column.
     const W = size.width
     const H = size.height
     for (const part of parts) {
@@ -156,10 +159,11 @@ function PhoneRig({ root }: RigProps) {
         continue
       }
       part.object.updateMatrixWorld()
-      toScreen(part.object.localToWorld(p.copy(rig.mobile ? part.dotMobile : part.dot)), camera, W, H, anchor)
+      toScreen(part.object.localToWorld(p.copy(part.dot)), camera, W, H, anchor)
       const [ax, ay] = anchor
-      if (rig.mobile) writeCallout(el, ax, ay, 32, Math.max(H * 0.68, ay + 48), o)
-      else writeCallout(el, ax, ay, W * 0.58, MathUtils.clamp(ay, H * 0.3, H * 0.66), o)
+      // Like the rune: a short, level leader to a label column at the right of the part.
+      if (rig.mobile) writeCallout(el, ax, ay, W * 0.66, MathUtils.clamp(ay, H * 0.12, H * 0.58), o)
+      else writeCallout(el, ax, ay, W * 0.6, MathUtils.clamp(ay, H * 0.24, H * 0.58), o)
     }
   })
 

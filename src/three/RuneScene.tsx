@@ -5,6 +5,7 @@ import { sequence, writeColumn } from "../app/sequence"
 import { runeText } from "../app/timeline"
 import { dress } from "./look"
 import { Model, type RigProps } from "./Model"
+import { useReady } from "./Warmup"
 import { box, group, parts } from "./parts"
 import { RUNE_AT, rig, toScreen } from "./rig"
 
@@ -43,6 +44,7 @@ function RuneRig({ root }: RigProps) {
     return { shards: parts(root, SHARDS), core, glow, labeled: LABELED.map((n) => root.getObjectByName(n)) }
   }, [root])
 
+  useReady()
   useFrame(({ camera, size }) => {
     const g = outer.current
     if (!g) return

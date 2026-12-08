@@ -18,18 +18,18 @@ type Views = Record<"hero" | "exploded" | "focus" | "front" | "book" | "rune", V
 
 // Mobile: object in the top ~60%, text in the bottom third.
 const MOBILE: Views = {
-  hero: { fx: 0.5, fy: 0.56, fw: 0.6, fh: 0.36, w: 0.8, h: 1.55 },
+  hero: { fx: 0.5, fy: 0.56, fw: 0.7, fh: 0.42, w: 0.8, h: 1.55 },
   exploded: { fx: 0.5, fy: 0.44, fw: 0.92, fh: 0.6, w: 1.5, h: 2.5 },
-  focus: { fx: 0.5, fy: 0.32, fw: 0.84, fh: 0.46, w: 1.3, h: 1.7 },
+  focus: { fx: 0.36, fy: 0.32, fw: 0.56, fh: 0.42, w: 1.3, h: 1.7 },
   front: { fx: 0.5, fy: 0.4, fw: 0.6, fh: 0.46, w: 0.8, h: 1.55 },
-  book: { fx: 0.5, fy: 0.34, fw: 0.86, fh: 0.44, w: 2.1, h: 1.6 },
+  book: { fx: 0.5, fy: 0.34, fw: 0.84, fh: 0.44, w: 2.4, h: 1.6 },
   rune: { fx: 0.36, fy: 0.33, fw: 0.62, fh: 0.42, w: 1.9, h: 1.9 },
 }
 // Desktop: object left of center, text in a right column.
 const DESKTOP: Views = {
   hero: { fx: 0.7, fy: 0.52, fw: 0.3, fh: 0.66, w: 0.8, h: 1.55 },
   exploded: { fx: 0.55, fy: 0.5, fw: 0.5, fh: 0.8, w: 1.5, h: 2.5 },
-  focus: { fx: 0.36, fy: 0.5, fw: 0.42, fh: 0.66, w: 1.3, h: 1.7 },
+  focus: { fx: 0.36, fy: 0.46, fw: 0.36, fh: 0.6, w: 1.3, h: 1.7 },
   front: { fx: 0.42, fy: 0.5, fw: 0.4, fh: 0.64, w: 0.8, h: 1.55 },
   book: { fx: 0.34, fy: 0.5, fw: 0.46, fh: 0.62, w: 2.1, h: 1.6 },
   rune: { fx: 0.27, fy: 0.5, fw: 0.36, fh: 0.62, w: 1.9, h: 1.9 },
@@ -63,7 +63,7 @@ export function Director() {
     let fsum = 0
     for (const w of f.focus) fsum += w
     // Frame the part in focus by its own size: a small board gets as much room as the whole glass.
-    V.focus.w = V.focus.h = Math.max(0.9, rig.focusExtent * 1.15)
+    V.focus.w = V.focus.h = Math.max(0.75, rig.focusExtent * 1.05)
     Object.assign(view, V.hero)
     mix(V.exploded, f.tilt)
     mix(V.focus, fsum)
@@ -72,6 +72,7 @@ export function Director() {
     mix(V.rune, f.runeOut)
 
     target.set(0, 0, 0).lerp(rig.focus, fsum).lerp(BOOK_AT, f.bookOut).lerp(RUNE_AT, f.runeOut)
+    rig.target.copy(target)
 
     const aspect = size.width / size.height
     const dist = Math.max(view.h / (2 * TAN * view.fh), view.w / (2 * TAN * aspect * view.fw))

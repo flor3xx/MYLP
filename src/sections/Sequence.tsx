@@ -69,25 +69,31 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
             </div>
           </div>
 
-          <div className="topics">
-            <h2 className="sr-only">{services.title}</h2>
+          <h2 className="sr-only">{services.title}</h2>
+          {/* Each topic: a short label on the leader line (decorative) and its sentence in the bottom block. */}
+          <div className="topics" aria-hidden="true">
             {services.items.map((item, i) => (
               <div
                 key={item.title}
-                className="callout callout--topic"
+                className="callout"
                 ref={(el) => {
                   sequence.topics[i] = el ? calloutEl(el) : undefined
                 }}
               >
-                <span className="callout__dot" aria-hidden="true" />
-                <span className="callout__line" aria-hidden="true" />
-                <div className="callout__label">
-                  <h3 className="callout__name">{item.title}</h3>
-                  <p className="callout__sub">{item.copy}</p>
-                </div>
+                <span className="callout__dot" />
+                <span className="callout__line" />
+                <span className="callout__label">
+                  <span className="callout__name">{item.short}</span>
+                </span>
               </div>
             ))}
           </div>
+          {services.items.map((item, i) => (
+            <div key={item.title} className="beat beat--topic" ref={beat(`topic${i}` as BeatId)}>
+              <h3 className="sr-only">{item.title}</h3>
+              <p className="lead">{item.copy}</p>
+            </div>
+          ))}
 
           <h2 className="beat beat--caption" ref={beat("caption")}>
             {projects.title}

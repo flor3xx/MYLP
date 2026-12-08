@@ -38,11 +38,24 @@ export const BEATS = {
   caption: (p: number) => window01(p, 0.628, 0.642, 0.668, 0.682),
   luciomior: (p: number) => window01(p, 0.7, 0.715, 0.83, 0.845),
   arcanorda: (p: number) => ramp(p, 0.875, 0.89),
+  topic0: (p: number) => focusText(p, 0),
+  topic1: (p: number) => focusText(p, 1),
+  topic2: (p: number) => focusText(p, 2),
+  topic3: (p: number) => focusText(p, 3),
 } as const
 export type BeatId = keyof typeof BEATS
 
 /** Progress at which each beat is fully shown: keyboard focus scrolls there. */
-export const BEAT_AT: Record<BeatId, number> = { hero: 0, caption: 0.655, luciomior: 0.8, arcanorda: 0.985 }
+export const BEAT_AT: Record<BeatId, number> = {
+  hero: 0,
+  caption: 0.655,
+  luciomior: 0.8,
+  arcanorda: 0.985,
+  topic0: focusStart(0) + FOCUS_LEN / 2,
+  topic1: focusStart(1) + FOCUS_LEN / 2,
+  topic2: focusStart(2) + FOCUS_LEN / 2,
+  topic3: focusStart(3) + FOCUS_LEN / 2,
+}
 
 /** Rune callouts, once the stone has shattered. */
 export const runeText = (p: number) => ramp(p, 0.95, 0.975)

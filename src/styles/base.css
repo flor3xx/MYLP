@@ -271,6 +271,19 @@ ul {
   justify-items: start;
 }
 
+/* Topic sentence: same place as the project text. */
+.beat--topic {
+  right: var(--pad);
+  bottom: 40px;
+  left: var(--pad);
+}
+
+.beat--topic .lead {
+  color: var(--ink);
+  font-size: 18px;
+  max-width: 22em;
+}
+
 .beat--project .btn {
   margin-top: 10px;
 }
@@ -288,6 +301,14 @@ ul {
     top: 50%;
     left: 60%;
     font-size: 32px;
+  }
+
+  .beat--topic {
+    top: 68%;
+    right: auto;
+    bottom: auto;
+    left: 62%;
+    max-width: 380px;
   }
 
   .beat--project {
@@ -353,15 +374,6 @@ ul {
   line-height: 18px;
 }
 
-.callout--topic .callout__label {
-  width: calc(100vw - 64px);
-  max-width: 320px;
-  white-space: normal;
-}
-
-.callout--topic .callout__sub {
-  margin-top: 4px;
-}
 
 /* Quiet sections after the sequence. */
 .act {
