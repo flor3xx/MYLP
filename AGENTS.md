@@ -7,8 +7,9 @@
   scroll-driven 3D page with a small portfolio of real projects.
 - Stack: **Vite 8 + React 19 + TypeScript 6**, `oxlint`, plain CSS. 3D: `three`,
   `@react-three/fiber`, `@react-three/drei`. Smooth scroll: `lenis` (3D path only). Analytics: `@vercel/analytics`. No router, backend, or CMS.
-- Five acts as sections with ids: `#top` Hero, `#cosa-faccio` Services, `#progetti`
-  Projects, `#metodo` Method, `#contatti` Contact.
+- One pinned scroll sequence (`#top`, `sections/Sequence.tsx`): hero, the phone exploding,
+  four focused parts (services), the phone reassembling, the book (Lucio Mior) and the rune
+  (Arcanorda) coming out of it. Then two quiet sections: `#metodo` Method, `#contatti` Contact.
 - Visual direction: **B v2 "Esploso tecnico notturno"** (`docs/design-direction-B.md`),
   tokens and type in `src/styles/base.css`.
 - Deploy target is **Vercel**, configured entirely by `vercel.json`.
@@ -37,24 +38,24 @@ npm run preview   # serves the production build locally
   `mode = full3d` only with WebGL, no reduced motion, and no low-power hint
   (`saveData`, `deviceMemory <= 2`, `hardwareConcurrency <= 2`; 4-core phones get 3D).
   `?mode=full3d|fallback` forces a path for QA.
-- Layout slots: every 3D object has a `[data-slot]` element (`hero`, `services`,
-  `luciomior`, `arcanorda`) that reserves its room in the page. `three/stage.ts`
-  measures slot rects on resize only, and each frame places the object into its slot
-  (one fixed camera, objects move), derives scroll progress from the slot position, and
-  writes the HTML callouts (dot, leader line, label) by transform. No React state per frame.
-- `src/three/`: `Experience` (fixed `<Canvas flat>`, `dpr [1, 1.75]`, Lenis, callout
-  overlay), `look.ts` (GLB materials replaced by name with the night-drawing look plus
-  `EdgesGeometry` outlines), `Model` (HEAD check + `useGLTF(url, false, true)` with
-  meshopt; procedural placeholder on failure), `PhoneScene` (hero copy assembles once on
-  load, then explodes on scroll; a second copy explodes under the services title),
-  `BookScene`, `RuneScene`.
-- Fallback mode: no Canvas, no Lenis; the hero shows `/media/hero-poster.webp` (a capture
-  of the exploded 3D phone: run the dev server, open `/?mode=full3d&poster` at 1440x900,
-  screenshot the hero slot with a transparent background) with static CSS callouts whose
-  anchors live in `components/Callouts.tsx`; project devices show the posters. In `full3d` project media is a
-  muted looping `<video preload="none">` that plays only while in view.
-- Copy: one module per area in `src/data/copy/` (`nav`, `hero`, `services`,
-  `projects`, `method`, `contact`), typed by `copy/types.ts`, aggregated by
+- Timeline: `src/app/timeline.ts` is a pure function of scroll progress (0..1) shared by the
+  DOM and the 3D: phase windows, beat opacities, focus weights. `src/app/sequence.ts` measures
+  the 900svh track on resize, writes `progress` and the beat opacities on scroll (main bundle),
+  and holds the callout DOM registry plus `writeCallout`/`writeColumn`. No React state per frame.
+- `src/three/` (lazy chunk): `Experience` (Canvas in the sticky stage, Lenis, drei `Environment`
+  with Lightformers, no HDR download), `Director` (damps progress, samples the timeline, frames
+  the camera per phase with mobile/desktop views), `PhoneScene` (parts by node name; missing
+  parts skipped; explode by depth order; focused part slides out, turns to the viewer, others
+  dim; writes the topic callout), `BookScene`, `RuneScene` (writes the rune callouts), `look.ts`
+  (keeps GLB PBR materials, patches glass/screen/book/rune and a few metals; per-part dimming),
+  `Model` (HEAD check + `useGLTF(url, false, true)` with meshopt; placeholder on failure).
+- Dev params: `?p=0.42` pins the progress, `?still` drops background and overlay to capture the
+  fallback stills (`/media/phone-assembled|phone-exploded|book-open|rune-shattered.webp`,
+  1440x900 viewport, 720x900 clip around the object, transparent, converted to WebP < 120KB).
+- Fallback mode (`sections/Fallback.tsx`): no Canvas, no Lenis, no pinning: hero still, the four
+  topics as a list, the two projects with their stills, then method and contact.
+- Copy: one module per area in `src/data/copy/` (`nav`, `hero`, `services` = the four
+  phone topics, `projects`, `method`, `contact`), typed by `copy/types.ts`, aggregated by
   `translations.ts`. Every user-visible string exists in IT and EN.
 - Contacts: `src/data/content.ts` (`CONTACTS`, `MAILTO`) — email, Instagram, GitHub
   only. No WhatsApp, no forms.
@@ -63,14 +64,14 @@ npm run preview   # serves the production build locally
 
 ## Design rules
 
-- Cyan only for callout lines/dots, step numbers, the email and the primary CTA.
-- Sentence case, no uppercase eyebrows, no arrows in buttons, no glows or gradients,
-  no per-section entrance animations: the only orchestrated motion is the hero phone
-  assembling on load; everything else is scroll-driven.
+- One font family, Archivo (see `docs/design-direction-B.md`). Cyan only for the focus
+  callout dot and line and the keyboard focus ring; the primary button is ink on night.
+- Sentence case (the main headline is the only uppercase text), no eyebrows, no arrows in
+  buttons, no glows or gradients, no entrance animations; motion is scroll-driven.
+- Never more than one callout set on screen; one idea at a time.
 - three / R3F / drei must stay in the lazy chunk; never import them from a module
   the initial bundle reaches.
 - Respect `prefers-reduced-motion`: no Lenis, no 3D scene, content stays visible.
-- Project videos (`public/media/<slug>.mp4|webm`) are 390x844 phone captures.
 - No emoji, no fake dashboards, no logo walls, no invented numbers or social proof.
 
 ## Constraints

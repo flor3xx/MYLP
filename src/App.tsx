@@ -4,11 +4,10 @@ import { useLanguage } from "./app/language"
 import { useCapabilities } from "./app/useCapabilities"
 import { t } from "./data/translations"
 import Contact from "./sections/Contact"
-import Hero from "./sections/Hero"
+import Fallback from "./sections/Fallback"
 import Method from "./sections/Method"
 import Nav from "./sections/Nav"
-import Projects from "./sections/Projects"
-import Services from "./sections/Services"
+import Sequence from "./sections/Sequence"
 
 // three / R3F / drei live only in this chunk.
 const Experience = lazy(() => import("./three/Experience"))
@@ -34,7 +33,6 @@ export default function App() {
   const { mode } = useCapabilities()
   const idle = useIdle()
 
-
   useEffect(() => {
     document.documentElement.lang = language
     document.title = copy.meta.title
@@ -46,16 +44,19 @@ export default function App() {
       <a className="skip-link" href="#contenuto">
         {copy.aria.skipToContent}
       </a>
-      {mode === "full3d" && idle && (
-        <Suspense fallback={null}>
-          <Experience copy={copy} />
-        </Suspense>
-      )}
       <Nav copy={copy} language={language} />
       <main id="contenuto">
-        <Hero copy={copy.hero} mode={mode} />
-        <Services copy={copy.services} />
-        <Projects copy={copy.projects} mode={mode} />
+        {mode === "full3d" ? (
+          <Sequence copy={copy}>
+            {idle && (
+              <Suspense fallback={null}>
+                <Experience />
+              </Suspense>
+            )}
+          </Sequence>
+        ) : (
+          <Fallback copy={copy} />
+        )}
         <Method copy={copy.method} />
         <Contact copy={copy} />
       </main>

@@ -1,37 +1,38 @@
 export type Language = "it" | "en"
 
-/** One labeled part of an exploded drawing: the layer name plus an optional short note. */
+/** One short label of an exploded drawing. */
 export type Callout = { name: string; sub?: string }
 
 export type Project = {
   slug: string
   title: string
   tagline: string
-  description: string
   tech: readonly string[]
   url: string
   cta: string
+  /** Rune / book callouts shown in the 3D, if any. */
   callouts: readonly Callout[]
-  media: { mp4: string; webm: string; poster: string }
+  /** Fallback still of the project's 3D object. */
+  still: string
   model: string
 }
 
 export type Translation = {
   nav: {
-    links: readonly { label: string; href: string }[]
-    ariaLabel: string
     languageToggle: string
   }
   hero: {
     title: string
     lead: string
     contactCta: string
-    moreCta: string
-    callouts: readonly Callout[]
+    /** Fallback-mode alt text of the phone stills. */
+    phoneAlt: string
+    explodedAlt: string
   }
   services: {
     title: string
-    items: readonly { name: string; copy: string }[]
+    /** One per phone part, in focus order: glass, screen, board, battery. */
+    items: readonly { title: string; copy: string }[]
   }
   projects: {
     title: string
