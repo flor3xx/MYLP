@@ -67,15 +67,15 @@ function screenPage() {
     g.restore()
     g.fillStyle = "#8c9ab3"
     g.font = "400 19px Archivo, system-ui, sans-serif"
-    g.fillText("Sono Nicolò Florean, sviluppatore.", 30, 800)
-    g.fillText("Siti, web app e 3D per il telefono.", 30, 828)
+    g.fillText("Sono Nicolò, sviluppatore.", 30, 800)
+    g.fillText("Siti, web app e 3D per il tuo telefono.", 30, 828)
     g.fillStyle = "#e8f0ff"
     g.beginPath()
     g.roundRect(30, 870, 210, 54, 5)
     g.fill()
     g.fillStyle = "#070b14"
     g.font = "600 19px Archivo, system-ui, sans-serif"
-    g.fillText("Scrivimi una mail", 52, 904)
+    g.fillText("Mandami due righe", 52, 904)
   }
   draw()
   const t = new CanvasTexture(c)

@@ -573,3 +573,7 @@ html.still .nav {
     transition: none;
   }
 }
+
+.h2 + .lead {
+  margin-top: 16px;
+}

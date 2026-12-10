@@ -7,6 +7,7 @@ export default function Method({ copy }: { copy: Translation["method"] }) {
         <h2 id="metodo-title" className="h2">
           {copy.title}
         </h2>
+        <p className="lead">{copy.lead}</p>
         <ol className="steps">
           {copy.steps.map((step, i) => (
             <li key={step.title}>
