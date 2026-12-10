@@ -45,6 +45,7 @@ export type Translation = {
   }
   method: {
     title: string
+    lead: string
     steps: readonly { title: string; copy: string }[]
   }
   contact: {

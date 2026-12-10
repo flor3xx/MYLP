@@ -11,14 +11,14 @@ export const nav: Record<Language, Translation["nav"]> = {
 
 export const meta: Record<Language, Translation["meta"]> = {
   it: {
-    title: "Nicolò Florean, sviluppatore: il tuo sito, smontato e costruito meglio",
+    title: "Nicolò Florean: il tuo sito, smontato e costruito meglio",
     description:
-      "Progetto e costruisco siti, web app ed esperienze 3D pensate prima di tutto per il telefono. Scrivimi per il tuo progetto.",
+      "Sono Nicolò Florean, sviluppatore web. Faccio siti, landing, web app e 3D pensati per il telefono. Raccontami il tuo progetto in una mail.",
   },
   en: {
-    title: "Nicolò Florean, developer: your website, taken apart and built better",
+    title: "Nicolò Florean: your website, taken apart and built better",
     description:
-      "I design and build websites, web apps and 3D experiences made for the phone first. Get in touch about your project.",
+      "I'm Nicolò Florean, a web developer. I build websites, landing pages, web apps and 3D made for the phone. Tell me about your project in an email.",
   },
 }
 
