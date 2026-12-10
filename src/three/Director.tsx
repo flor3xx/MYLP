@@ -59,6 +59,7 @@ export function Director() {
     const f = sample(rig.p, rig.frame)
     rig.mobile = size.width < 900
     const V = rig.mobile ? MOBILE : DESKTOP
+    MOBILE.hero.fh = size.height <= 700 ? 0.36 : 0.42
 
     let fsum = 0
     for (const w of f.focus) fsum += w

@@ -10,9 +10,9 @@ export default function Contact({ copy }: { copy: Translation }) {
       <div className="wrap">
         <div className="contact__inner">
           <p className="lead">{contact.lead}</p>
-          <h2 className="email">
+          <p className="email">
             <a href={MAILTO}>{CONTACTS.email}</a>
-          </h2>
+          </p>
           <a className="btn" href={MAILTO}>
             {contact.emailCta}
           </a>

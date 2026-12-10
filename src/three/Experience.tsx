@@ -87,8 +87,11 @@ function FocusLight() {
 // Well off to the side: lights the part without a hotspot reflecting straight back at the camera.
 const OFFSET = new Vector3(2.2, 1.4, 0.4)
 
+/** Up to 1.75x, but never more than ~4 Mpx of drawing buffer on very large screens. */
+const maxDpr = () => Math.max(1, Math.min(1.75, Math.sqrt(4e6 / (window.innerWidth * window.innerHeight))))
+
 /** The canvas of the pinned sequence. Lives in the sticky stage; renders only while the stage is on screen. */
-export default function Experience() {
+export default function Experience({ onFail }: { onFail: () => void }) {
   const host = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
   const [hidden, setHidden] = useState(() => document.hidden)
@@ -116,7 +119,12 @@ export default function Experience() {
   return (
     <div ref={host} className="seq__gl" aria-hidden="true">
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, maxDpr()]}
+        onCreated={({ gl }) => {
+          const canvas = gl.domElement
+          // R3F drops the context itself on unmount: only a loss while on screen is a failure.
+          canvas.addEventListener("webglcontextlost", () => canvas.isConnected && onFail())
+        }}
         frameloop={hidden || !visible ? "never" : "always"}
         camera={{ fov: FOV, near: 0.1, far: 60, position: [0, 0, 8] }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

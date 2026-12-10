@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/react"
 import { lazy, Suspense, useEffect, useState } from "react"
+import { Boundary } from "./app/Boundary"
 import { useLanguage } from "./app/language"
 import { useCapabilities } from "./app/useCapabilities"
 import { t } from "./data/translations"
@@ -25,7 +26,10 @@ function usePainted() {
 export default function App() {
   const language = useLanguage()
   const copy = t(language)
-  const { mode } = useCapabilities()
+  const capabilities = useCapabilities()
+  // The 3D crashed, failed to load or lost its WebGL context: show the stills instead.
+  const [failed, setFailed] = useState(false)
+  const mode = failed ? "fallback" : capabilities.mode
   const painted = usePainted()
 
   useEffect(() => {
@@ -40,13 +44,15 @@ export default function App() {
         {copy.aria.skipToContent}
       </a>
       <Nav copy={copy} language={language} />
-      <main id="contenuto">
+      <main id="contenuto" tabIndex={-1}>
         {mode === "full3d" ? (
           <Sequence copy={copy}>
             {painted && (
-              <Suspense fallback={null}>
-                <Experience />
-              </Suspense>
+              <Boundary fallback={null} onError={() => setFailed(true)}>
+                <Suspense fallback={null}>
+                  <Experience onFail={() => setFailed(true)} />
+                </Suspense>
+              </Boundary>
             )}
           </Sequence>
         ) : (

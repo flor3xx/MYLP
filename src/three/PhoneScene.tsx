@@ -174,7 +174,7 @@ function PhoneRig({ root }: RigProps) {
       toScreen(part.object.localToWorld(p.copy(part.dot)), camera, W, H, anchor)
       const [ax, ay] = anchor
       // Like the rune: a short, level leader to a label column at the right of the part.
-      if (rig.mobile) writeCallout(el, ax, ay, W * 0.69, MathUtils.clamp(ay, H * 0.12, H * 0.5), o)
+      if (rig.mobile) writeCallout(el, ax, ay, W * 0.66, MathUtils.clamp(ay, H * 0.12, H * 0.5), o)
       else writeCallout(el, ax, ay, W * 0.6, MathUtils.clamp(ay, H * 0.24, H * 0.58), o)
     }
   })
