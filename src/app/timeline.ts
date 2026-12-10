@@ -15,8 +15,8 @@ export const window01 = (p: number, a0: number, a1: number, b0: number, b1: numb
 
 /** Focus order, by GLB part name. */
 export const FOCUS_PARTS = ["glass", "screen", "board", "battery"] as const
-const FOCUS_START = 0.18
-const FOCUS_LEN = 0.11
+const FOCUS_START = 0.14
+const FOCUS_LEN = 0.12
 const focusStart = (i: number) => FOCUS_START + i * FOCUS_LEN
 
 /** Camera weight of focus `i`: neighbours cross-fade so the camera never falls back between parts. */
@@ -96,8 +96,8 @@ export const createFrame = (): Frame => ({
 export function sample(p: number, f: Frame): Frame {
   const back = ramp(p, 0.615, 0.665)
   f.heroTurn = ramp(p, 0, 0.08)
-  f.tilt = ramp(p, 0.06, 0.16) * (1 - back)
-  f.explode = ramp(p, 0.08, 0.17) * (1 - back)
+  f.tilt = ramp(p, 0.045, 0.12) * (1 - back)
+  f.explode = ramp(p, 0.055, 0.13) * (1 - back)
   f.front = back
   for (let i = 0; i < f.focus.length; i++) f.focus[i] = focusWeight(p, i)
   f.recede = ramp(p, 0.68, 0.73)

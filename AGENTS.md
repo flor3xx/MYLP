@@ -53,8 +53,9 @@ npm run preview   # serves the production build locally
   parts skipped; explode by depth order; focused part slides out, turns to the viewer, others
   dim; writes the topic callout), `BookScene`, `RuneScene` (writes the rune callouts), `look.ts`
   (keeps GLB PBR materials, patches glass/screen/book/rune and a few metals; per-part dimming),
-  `Model` (`useLoader(GLTFLoader)` with the bundled meshopt decoder; HEAD check in dev only;
-  placeholder on failure).
+  `Model` (`useLoader(GLTFLoader)` with the bundled meshopt decoder; HEAD check and placeholder
+  in dev only). A load error, a render crash or a lost WebGL context switches the page to the
+  fallback mode (`app/Boundary.tsx`, `App.tsx`).
 - Dev params: `?p=0.42` pins the progress, `?still` drops background and overlay to capture the
   fallback stills (`/media/phone-assembled|phone-exploded|book-open|rune-shattered.webp`,
   1440x900 viewport, 720x900 clip around the object, transparent, converted to WebP < 120KB).
@@ -94,7 +95,9 @@ npm run preview   # serves the production build locally
 
 - `vercel.json`: framework `vite`, `npm ci`, `npm run build`, output `dist`, immutable
   cache for `/assets/*`, and `X-Content-Type-Options`, `Referrer-Policy`,
-  `Permissions-Policy` on every response.
+  `Permissions-Policy` and a `Content-Security-Policy` on every response (it pins the hash of
+  the inline script in `index.html`: update it when the script changes), plus a one-day cache for
+  `/models/*` and `/media/*`.
 - `vite.config.ts` uses `base: '/'`. Imported assets inherit it; never hardcode `/`
   paths for bundled files.
 - Metadata: `index.html` carries the static Italian title, description, Open Graph,

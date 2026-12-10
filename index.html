@@ -22,7 +22,23 @@
       content="Sono Nicolò Florean, sviluppatore web. Faccio siti, landing, web app e 3D pensati per il telefono. Raccontami il tuo progetto in una mail."
     />
 
-    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://mylp-pi.vercel.app/" />
+    <meta property="og:url" content="https://mylp-pi.vercel.app/" />
+    <meta property="og:image" content="https://mylp-pi.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nicolò Florean",
+        "url": "https://mylp-pi.vercel.app/",
+        "jobTitle": "Web developer",
+        "sameAs": ["https://github.com/flor3xx"]
+      }
+    </script>
+
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nicolò Florean: il tuo sito, smontato e costruito meglio" />
     <meta
       name="twitter:description"
@@ -61,6 +77,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 24px; color: #e8f0ff; background: #070b14; font-family: system-ui, sans-serif">
+        <h1>Nicolò Florean</h1>
+        <p>Il tuo sito, smontato e costruito meglio. Faccio siti, web app e 3D per il telefono.</p>
+        <p><a style="color: inherit" href="https://github.com/flor3xx">GitHub</a></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

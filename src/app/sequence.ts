@@ -17,7 +17,9 @@ export const sequence = {
 export function measureSequence(el: HTMLElement) {
   const r = el.getBoundingClientRect()
   sequence.top = r.top + window.scrollY
-  sequence.length = Math.max(1, r.height - window.innerHeight)
+  // The stage is 100svh; innerHeight changes when the mobile URL bar collapses and would make the story jump.
+  const stage = el.querySelector<HTMLElement>(".seq__stage")
+  sequence.length = Math.max(1, r.height - (stage?.offsetHeight ?? window.innerHeight))
 }
 
 export function readProgress() {
