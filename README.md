@@ -1,7 +1,8 @@
 # MYLP
 
 Landing page di **Nicolò Florean**, sviluppatore. Una sequenza 3D guidata dallo scroll
-(un telefono che si smonta, un libro, una runa), poi "Come lavoro" e contatti. IT ed EN.
+(un telefono che si smonta, si rimonta e mostra i due progetti sullo schermo), poi "Come lavoro"
+e contatti. IT ed EN.
 
 Online: https://mylp-pi.vercel.app
 
@@ -19,6 +20,7 @@ Vite 8, React 19, TypeScript 6, three.js con React Three Fiber, Lenis, CSS puro
 | `npm run lint` | oxlint |
 | `npm run build` | type-check e build in `dist/` |
 | `npm run preview` | serve la build |
+| `art/phone-v3/build.sh` | rigenera `public/models/phone.glb` (servono Chromium, Node, Blender 5.3, font Inter) |
 
 `?mode=full3d` e `?mode=fallback` forzano la versione 3D o quella statica.
 

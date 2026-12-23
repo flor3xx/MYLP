@@ -1,29 +1,42 @@
-import { Vector3, type Camera } from "three"
+import { Euler, Vector3, type Camera, type Object3D } from "three"
 import { createFrame } from "../app/timeline"
 
 /**
- * Per-frame state shared by the director and the object rigs. The director samples the
- * timeline once per frame (priority -1); rigs read it (priority 0) after the camera is set.
+ * Per-frame state shared by the director, the phone and the renderer. The director samples the
+ * timeline once per frame (priority -1); the phone reads it (priority 0) after the camera is set.
  */
 export const rig = {
   /** Damped scroll progress. */
   p: 0,
   frame: createFrame(),
-  /** World point of the focused phone part(s), written by the phone rig, followed by the camera. */
-  focus: new Vector3(),
+  /** `?p=` pins the progress: springs snap, so a capture is always the settled pose. */
+  pinned: false,
+  /** Light coming up after the first frame: 0 rim only, 1 full studio. */
+  power: 0,
+  /** Turns the studio around the phone: this is what sweeps the highlights along the metal. */
+  studio: new Euler(),
   /** Size of the focused part(s) in its face plane, world units: the camera frames it. */
   focusW: 0.75,
   focusH: 1.5,
-  /** World point of the phone screen: where the book and the rune come out. */
-  screen: new Vector3(0, 0, 0.07),
+  /** World point of the lens module, for the close-up. */
+  lens: new Vector3(),
   mobile: true,
-  /** Camera target before framing pan: the object in focus. */
+  /** Camera target before the framing pan, and its distance: what is in focus for the lens. */
   target: new Vector3(),
+  distance: 8,
+  /** Depth of field strength, 0 = sharp everywhere. */
+  blur: 0,
+  /** Whether this device draws it; without it the parts behind the subject go darker instead. */
+  dof: false,
+  /** The clear glass while it is on stage: it has no depth, so it is drawn sharp over the blurred rest. */
+  over: null as Object3D | null,
+  /** Pointer, -1..1, damped. Zero on touch. */
+  px: 0,
+  py: 0,
 }
 
-/** Where the book and the rune settle, in front of and above the receded phone. */
-export const BOOK_AT = new Vector3(0, 0.1, 0.7)
-export const RUNE_AT = new Vector3(0, 0.05, 0.6)
+/** Where the part in focus stands: in front of everything else. */
+export const PODIUM = new Vector3(0, 0, 1.5)
 
 const v = new Vector3()
 

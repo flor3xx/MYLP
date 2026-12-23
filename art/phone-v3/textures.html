@@ -1,0 +1,123 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+// Source of every phone texture: `?t=<name>` draws one map at its native size (see build.sh).
+const T = new URLSearchParams(location.search).get("t")
+let s = 7
+const R = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+const rr = (a, b) => a + R() * (b - a)
+const c = document.getElementById("c")
+const size = (w, h) => { c.width = w; c.height = h; return c.getContext("2d") }
+
+/** Tangent-space normal map (OpenGL, +Y up) from a height canvas; wraps at the edges. */
+function toNormal(g, k) {
+  const w = c.width, h = c.height, src = g.getImageData(0, 0, w, h).data, out = g.createImageData(w, h)
+  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let nx = (H(x - 1, y) - H(x + 1, y)) * k, ny = (H(x, y + 1) - H(x, y - 1)) * k
+    const l = 1 / Math.hypot(nx, ny, 1), i = (y * w + x) * 4
+    out.data[i] = (nx * l * .5 + .5) * 255; out.data[i + 1] = (ny * l * .5 + .5) * 255; out.data[i + 2] = (l * .5 + .5) * 255; out.data[i + 3] = 255
+  }
+  g.putImageData(out, 0, 0)
+}
+
+// Circuit board. Layout is shared by colour, height and roughness so the three maps line up.
+function pcb(mode) {
+  const W = 1400, H = 1000, g = size(W, H)
+  const pick = (col, hgt, rgh) => mode === "color" ? col : mode === "height" ? hgt : rgh
+  g.fillStyle = pick("#0b1d1b", "#606060", "#8c8c8c"); g.fillRect(0, 0, W, H)
+  g.lineCap = g.lineJoin = "round"
+  // Bundles of parallel traces with 45 degree bends
+  for (let b = 0; b < 130; b++) {
+    const n = 2 + (R() * 9 | 0), pitch = rr(5, 8), lw = rr(1.6, 2.6)
+    let x = rr(0, W), y = rr(0, H), horiz = R() < .5, pts = [[x, y]]
+    for (let k = 0; k < 4; k++) {
+      const L = rr(50, 260) * (R() < .5 ? -1 : 1), d = rr(20, 70), sx = R() < .5 ? -1 : 1
+      if (horiz) { x += L; pts.push([x, y]); x += Math.sign(L) * d; y += sx * d; pts.push([x, y]) }
+      else { y += L; pts.push([x, y]); y += Math.sign(L) * d; x += sx * d; pts.push([x, y]) }
+      if (R() < .4) horiz = !horiz
+    }
+    g.strokeStyle = pick(R() < .8 ? "#14342f" : "#1b423a", "#858585", "#707070"); g.lineWidth = lw
+    for (let i = 0; i < n; i++) { g.beginPath(); pts.forEach(([a, b], j) => j ? g.lineTo(a + i * pitch, b + i * pitch) : g.moveTo(a + i * pitch, b + i * pitch)); g.stroke() }
+  }
+  // Vias
+  for (let i = 0; i < 1500; i++) {
+    const x = rr(0, W), y = rr(0, H), r = rr(1.8, 3.4)
+    g.fillStyle = pick("#a8874a", "#a0a0a0", "#505050"); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+    g.fillStyle = pick("#06100f", "#303030", "#909090"); g.beginPath(); g.arc(x, y, r * .45, 0, 7); g.fill()
+  }
+  // Gold test pads and fine-pitch rows
+  for (let i = 0; i < 90; i++) {
+    const x = rr(0, W), y = rr(0, H), n = 3 + (R() * 12 | 0), v = R() < .5
+    g.fillStyle = pick("#c79a4b", "#b0b0b0", "#484848")
+    for (let k = 0; k < n; k++) g.fillRect(x + (v ? 0 : k * 9), y + (v ? k * 9 : 0), v ? 15 : 5, v ? 5 : 15)
+  }
+  // Silkscreen
+  g.fillStyle = pick("#b9c4c2", "#707070", "#a0a0a0"); g.font = "500 13px Inter"
+  for (let i = 0; i < 90; i++) { const a = "RCULQJ"[R() * 6 | 0] + (100 + (R() * 899 | 0)); g.save(); g.translate(rr(0, W), rr(0, H)); if (R() < .4) g.rotate(-Math.PI / 2); g.fillText(a, 0, 0); g.restore() }
+  if (mode === "height") toNormal(g, 2.2)
+}
+
+// 4x2 atlas of laser-marked chip tops
+function chips() {
+  const g = size(1024, 512)
+  const names = [["AP-01", "3NM  SOC"], ["LPD-5X", "8 GB"], ["PM-7720", "PWR"], ["RF-240", "5G"], ["UFS-4", "256 GB"], ["WL-7E", "WIFI BT"], ["AUD-31", "CODEC"], ["CH-65", "USB-C"]]
+  names.forEach(([a, b], i) => {
+    const x = (i % 4) * 256, y = (i >> 2) * 256
+    g.fillStyle = "#15171b"; g.fillRect(x, y, 256, 256)
+    for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(255,255,255,${R() * .035})`; g.fillRect(x + R() * 256, y + R() * 256, 1.5, 1.5) }
+    g.fillStyle = "#8d939c"; g.font = "600 38px Inter"; g.fillText(a, x + 26, y + 92)
+    g.font = "500 22px Inter"; g.fillText(b, x + 26, y + 128); g.fillText("2648 " + String.fromCharCode(65 + i) + (10 + i * 7), x + 26, y + 160)
+    g.beginPath(); g.arc(x + 34, y + 218, 8, 0, 7); g.fill()
+    for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) if (R() < .5) g.fillRect(x + 176 + q * 5, y + 184 + r * 5, 5, 5)
+  })
+}
+
+function battery() {
+  const g = size(1024, 1088)
+  g.fillStyle = "#16181c"; g.fillRect(0, 0, 1024, 1088)
+  for (let k = 0; k < 30000; k++) { g.fillStyle = `rgba(255,255,255,${R() * .02})`; g.fillRect(R() * 1024, R() * 1088, 2, 2) }
+  g.fillStyle = "#c9ced6"; g.font = "600 58px Inter"; g.fillText("Li-ion Polymer", 78, 150)
+  g.font = "500 33px Inter"; g.fillStyle = "#9aa1ad"
+  ;["Rechargeable battery pack", "3.87 V    4422 mAh    17.1 Wh", "Charge limit 4.45 V"].forEach((t, i) => g.fillText(t, 78, 214 + i * 46))
+  g.fillStyle = "#4a505b"; g.fillRect(78, 356, 868, 2)
+  g.fillStyle = "#7d8491"; g.font = "400 23px Inter"
+  ;["Do not puncture, bend, crush or heat above 60 °C.", "Do not disassemble. Dispose of according to local rules.", "Non perforare, piegare, schiacciare o scaldare oltre 60 °C.", "Non smontare. Smaltire secondo le norme locali."].forEach((t, i) => g.fillText(t, 78, 412 + i * 36))
+  g.fillStyle = "#c9ced6"; let x = 78; while (x < 520) { const w = 2 + (R() * 4 | 0) * 2; g.fillRect(x, 850, w, 110); x += w + 2 + (R() * 3 | 0) * 2 }
+  g.font = "400 21px Inter"; g.fillText("BT 4422 0387 A26", 78, 992)
+  for (let r = 0; r < 21; r++) for (let q = 0; q < 21; q++) { const f = (a, b) => a < 7 && b < 7 ? (a % 6 === 0 || b % 6 === 0 || (a > 1 && a < 5 && b > 1 && b < 5)) : null
+    const v = f(r, q) ?? f(r, 20 - q) ?? f(20 - r, q) ?? R() < .48; if (v) g.fillRect(790 + q * 7, 830 + r * 7, 7, 7) }
+  g.strokeStyle = "#8d95a3"; g.lineWidth = 4
+  g.strokeRect(790, 640, 62, 84); g.beginPath(); g.moveTo(778, 736); g.lineTo(864, 628); g.moveTo(864, 736); g.lineTo(778, 628); g.stroke()
+  g.beginPath(); g.moveTo(920, 640); g.lineTo(962, 722); g.lineTo(878, 722); g.closePath(); g.stroke(); g.font = "700 44px Inter"; g.fillText("!", 913, 712)
+}
+
+// Tileable fine-brushed metal: long horizontal streaks
+function brushed(mode) {
+  const g = size(512, 512)
+  g.fillStyle = "#808080"; g.fillRect(0, 0, 512, 512)
+  for (let k = 0; k < 9000; k++) {
+    const y = R() * 512 | 0, x = R() * 512, w = rr(40, 420), v = R() < .5 ? 0 : 255
+    g.fillStyle = `rgba(${v},${v},${v},${rr(.02, .11)})`; g.fillRect(x, y, w, 1); if (x + w > 512) g.fillRect(x - 512, y, w, 1)
+  }
+  if (mode === "n") toNormal(g, .55)
+  else { // glTF packing: G roughness, B metalness
+    const d = g.getImageData(0, 0, 512, 512); for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i] / 255; d.data[i] = 255; d.data[i + 1] = 255 * (.36 + (v - .5) * .45); d.data[i + 2] = 255 } g.putImageData(d, 0, 0)
+  }
+}
+
+// Tileable micro grain for frosted glass, plastics and graphite
+function grain() {
+  const g = size(256, 256), d = g.createImageData(256, 256)
+  for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 128 + (R() + R() + R() - 1.5) * 90; d.data[i + 3] = 255 }
+  g.putImageData(d, 0, 0); toNormal(g, .5)
+}
+
+function flex() {
+  const g = size(512, 256)
+  g.fillStyle = "#a8641c"; g.fillRect(0, 0, 512, 256)
+  g.fillStyle = "#c98534"; for (let i = 0; i < 16; i++) g.fillRect(0, 8 + i * 16, 512, 8)
+  g.fillStyle = "rgba(60,25,0,.25)"; for (let i = 0; i < 40; i++) g.fillRect(R() * 512, R() * 256, rr(10, 60), 1)
+}
+
+({ pcb_c: () => pcb("color"), pcb_n: () => pcb("height"), chips, battery, brushed_n: () => brushed("n"), brushed_r: () => brushed("r"), grain, flex })[T]()
+</script>

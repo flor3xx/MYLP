@@ -7,17 +7,17 @@ const base = {
     title: "Lucio Mior",
     url: "https://luciomior.eu",
     tech: ["React", "Vite", "Tailwind"],
-    still: "/media/book-open.webp",
-    model: "/models/book.glb",
-    callouts: [],
+    still: "/media/phone-luciomior.webp",
+    roles: [],
+    screen: "/media/luciomior-screen.jpg",
   },
   arcanorda: {
     slug: "arcanorda",
     title: "Arcanorda",
     url: "https://arcanorda.arcanorda-info.workers.dev/",
     tech: ["Preact", "three.js", "Supabase"],
-    still: "/media/rune-shattered.webp",
-    model: "/models/rune.glb",
+    still: "/media/phone-arcanorda.webp",
+    screen: "/media/arcanorda-screen.jpg",
   },
 } as const
 
@@ -27,7 +27,7 @@ const it: Project[] = [
     ...base.arcanorda,
     tagline: "Un roguelike co-op che si gioca nel browser, fino a quattro giocatori per stanza. L'ho fatto con degli amici, per il gusto di farlo.",
     cta: "Fai una partita",
-    callouts: [{ name: "Frontend e UI" }, { name: "Game design" }, { name: "Multiplayer" }, { name: "Pixel art" }],
+    roles: ["Frontend e UI", "Game design", "Multiplayer", "Pixel art"],
   },
 ]
 
@@ -37,7 +37,7 @@ const en: Project[] = [
     ...base.arcanorda,
     tagline: "A co-op roguelike you play in the browser, up to four players per room. I built it with friends, just for the fun of it.",
     cta: "Start a run",
-    callouts: [{ name: "Frontend and UI" }, { name: "Game design" }, { name: "Multiplayer" }, { name: "Pixel art" }],
+    roles: ["Frontend and UI", "Game design", "Multiplayer", "Pixel art"],
   },
 ]
 
@@ -49,5 +49,6 @@ export const projects: Record<Language, Translation["projects"]> = {
 export const PHONE = {
   model: "/models/phone.glb",
   assembled: "/media/phone-assembled.webp",
+  lit: "/media/phone-lit.webp",
   exploded: "/media/phone-exploded.webp",
 } as const

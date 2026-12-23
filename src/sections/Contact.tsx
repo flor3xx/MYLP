@@ -13,16 +13,18 @@ export default function Contact({ copy }: { copy: Translation }) {
           <p className="email">
             <a href={MAILTO}>{CONTACTS.email}</a>
           </p>
-          <a className="btn" href={MAILTO}>
-            {contact.emailCta}
-          </a>
-          <div className="contact__links">
-            <a className="text-link" href={CONTACTS.instagramUrl} target="_blank" rel="noopener noreferrer">
-              {contact.instagramCta}
+          <div className="contact__actions">
+            <a className="btn" href={MAILTO}>
+              {contact.emailCta}
             </a>
-            <a className="text-link" href={CONTACTS.githubUrl} target="_blank" rel="noopener noreferrer">
-              {contact.githubCta}
-            </a>
+            <div className="contact__links">
+              <a className="text-link" href={CONTACTS.instagramUrl} target="_blank" rel="noopener noreferrer">
+                {contact.instagramCta}
+              </a>
+              <a className="text-link" href={CONTACTS.githubUrl} target="_blank" rel="noopener noreferrer">
+                {contact.githubCta}
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -18,7 +18,6 @@ const beat = (id: BeatId) => (el: HTMLElement | null) => {
 export default function Sequence({ copy, children }: { copy: Translation; children?: ReactNode }) {
   const root = useRef<HTMLElement>(null)
   const { hero, services, projects } = copy
-  const [book, rune] = projects.items
 
   useEffect(() => {
     const el = root.current
@@ -64,7 +63,7 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
             ref={beat("still")}
             src={PHONE.assembled}
             alt=""
-            width={720}
+            width={1440}
             height={900}
             fetchPriority="high"
             decoding="async"
@@ -113,7 +112,7 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
             {projects.title}
           </h2>
 
-          {[book, rune].map((project) => (
+          {projects.items.map((project) => (
             <article
               key={project.slug}
               className="beat beat--project"
@@ -125,6 +124,7 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
                 {project.title}
               </h3>
               <p className="lead">{project.tagline}</p>
+              {project.roles.length > 0 && <p className="roles">{project.roles.join(", ")}</p>}
               <p className="tech">
                 <span className="sr-only">{projects.techLabel}: </span>
                 {project.tech.join(", ")}
@@ -134,24 +134,6 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
               </a>
             </article>
           ))}
-
-          <div className="rune-callouts" aria-hidden="true">
-            {rune.callouts.map((c, i) => (
-              <div
-                key={c.name}
-                className="callout"
-                ref={(el) => {
-                  sequence.rune[i] = el ? calloutEl(el) : undefined
-                }}
-              >
-                <span className="callout__dot" />
-                <span className="callout__line" />
-                <span className="callout__label">
-                  <span className="callout__name">{c.name}</span>
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>

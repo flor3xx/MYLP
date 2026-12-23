@@ -1,53 +1,9 @@
 import { useLoader } from "@react-three/fiber"
-import { Suspense, use, useMemo, type ComponentType } from "react"
 import type { Object3D } from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
 
-export type RigProps = { root: Object3D }
-
-const checks = new Map<string, Promise<boolean>>()
-
-// Dev only: Vite dev answers unknown paths with index.html (200), so check the file exists first.
-// In production the request goes straight out (one round trip less).
-function exists(url: string) {
-  if (!import.meta.env.DEV) return Promise.resolve(true)
-  let check = checks.get(url)
-  if (!check) {
-    check = fetch(url, { method: "HEAD" }).then(
-      (r) => r.ok && !(r.headers.get("content-type") ?? "").includes("text/html"),
-      () => false,
-    )
-    checks.set(url, check)
-  }
-  return check
-}
-
-function Loaded({ url, Rig }: { url: string; Rig: ComponentType<RigProps> }) {
-  // No Draco (CDN decoder); meshopt with the decoder bundled from three (inline wasm, no fetch).
-  const { scene } = useLoader(GLTFLoader, url, (loader) => loader.setMeshoptDecoder(MeshoptDecoder))
-  return <Rig root={scene} />
-}
-
-function Resolve({ url, placeholder, Rig }: ModelProps) {
-  const ok = use(exists(url))
-  const fallback = useMemo(() => <Rig root={placeholder()} />, [Rig, placeholder])
-  // A broken file throws up to the boundary in App, which swaps the whole 3D for the stills.
-  return ok ? <Loaded url={url} Rig={Rig} /> : fallback
-}
-
-type ModelProps = {
-  url: string
-  /** Procedural stand-in with the same mesh names as the GLB, used in dev when the file is missing. */
-  placeholder: () => Object3D
-  Rig: ComponentType<RigProps>
-}
-
-/** Loads `url` and hands the scene graph to `Rig`; in dev uses `placeholder()` when the file is missing. */
-export function Model(props: ModelProps) {
-  return (
-    <Suspense fallback={null}>
-      <Resolve {...props} />
-    </Suspense>
-  )
+/** Loads a GLB (no Draco: its decoder is on a CDN; meshopt's is bundled from three). A broken file throws to the boundary in App. */
+export function useModel(url: string): Object3D {
+  return useLoader(GLTFLoader, url, (loader) => loader.setMeshoptDecoder(MeshoptDecoder)).scene
 }

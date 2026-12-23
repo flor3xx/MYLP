@@ -9,7 +9,7 @@ web (static single page, deployed on Vercel)
 ## Stack
 
 Vite 8 + React 19 + TypeScript 6, linted with oxlint. Plain CSS. three +
-@react-three/fiber + drei (lazy chunk), GSAP ScrollTrigger + Lenis, Vercel Web
+@react-three/fiber (lazy chunk), Lenis, Vercel Web
 Analytics. No test runner.
 
 ## Users
@@ -27,7 +27,7 @@ exists to convert a visitor into a contact. Success is a real inquiry via email,
 Instagram, or GitHub from someone who understood what he does.
 
 A second, smaller purpose: the page is itself the demonstration — a scroll-driven 3D
-story in five acts, with a small portfolio of real projects.
+story told by one object, a phone, with a small portfolio of real projects.
 
 ## Positioning
 
@@ -39,17 +39,16 @@ motion work. Not a single-trick template seller.
 - Most first visits come from Instagram or a shared link, often on mobile.
 - The page is the portfolio piece: its own quality is the argument for hiring him.
 - Visitors compare him against agencies and template sellers; the differentiator is
-  craft, range, and the fact that the page can be reshaped on the spot.
-- There is no case-study material to show, so the page demonstrates system thinking
-  through its own visual specimens instead of inventing projects.
+  craft and range.
+- Proof is the page itself plus two real projects; no invented case studies.
 
 ## Capabilities and Constraints
 
-- Single page, five acts: Hero (`#top`), Services (`#cosa-faccio`), Projects
-  (`#progetti`), Method (`#metodo`), Contact (`#contatti`). No backend, CMS,
+- Single page: one pinned sequence (`#top`: hero, services, projects), then Method
+  (`#metodo`) and Contact (`#contatti`). No backend, CMS,
   e-commerce, or forms.
-- Scroll-driven 3D scenes (phone, book, rune) on capable devices; posters and CSS
-  transitions on weak devices, without WebGL, or under reduced motion.
+- Scroll-driven 3D phone on capable devices; stills of it on weak devices, without
+  WebGL, or under reduced motion.
 - Projects: Lucio Mior (luciomior.eu, editorial site for a poet, made for a friend,
   non-commercial) and Arcanorda (co-op roguelike survivor web game built with friends).
 - Vercel Web Analytics is enabled.
