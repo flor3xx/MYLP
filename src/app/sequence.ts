@@ -11,7 +11,6 @@ export const sequence = {
   length: 1,
   beats: new Map<BeatId, HTMLElement>(),
   topics: [] as (CalloutEl | undefined)[],
-  rune: [] as (CalloutEl | undefined)[],
 }
 
 export function measureSequence(el: HTMLElement) {
@@ -68,16 +67,4 @@ export function writeCallout(el: CalloutEl, ax: number, ay: number, lx: number, 
   el.root.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`
   el.line.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad) scaleX(${Math.hypot(dx, dy).toFixed(1)})`
   el.label.style.transform = `translate3d(${(lx - ax).toFixed(1)}px, ${dy.toFixed(1)}px, 0)`
-}
-
-/** A column of callouts: labels at x = `column`, at least `gap` px apart, each level with its anchor when possible. */
-export function writeColumn(els: (CalloutEl | undefined)[], anchors: [number, number][], column: number, opacity: number, gap: number) {
-  let lastY = -Infinity
-  anchors.forEach(([ax, ay], i) => {
-    const el = els[i]
-    if (!el) return
-    const ly = Math.max(ay, lastY + gap)
-    lastY = ly
-    writeCallout(el, ax, ay, column, ly, opacity)
-  })
 }

@@ -126,6 +126,10 @@ ul {
   line-height: 1.5;
 }
 
+.roles {
+  font-size: 16px;
+}
+
 .tech {
   color: var(--mist);
   font-size: 13px;
@@ -208,7 +212,7 @@ ul {
 /* Pinned sequence: a tall track, one sticky full-screen stage with the canvas and the overlay. */
 .seq {
   position: relative;
-  height: 900svh;
+  height: 1200svh;
 }
 
 .seq__stage {
@@ -221,8 +225,7 @@ ul {
 .seq__canvas,
 .seq__gl,
 .seq__overlay,
-.topics,
-.rune-callouts {
+.topics {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -318,7 +321,7 @@ ul {
 }
 
 .beat--caption {
-  top: 70svh;
+  top: 66svh;
   left: var(--pad);
   font-size: 22px;
   font-stretch: var(--condensed);
@@ -338,7 +341,7 @@ ul {
 /* Topic sentence: same place as the project text. */
 /* Right under the focused part (it fills the upper half), not glued to the bottom. */
 .beat--topic {
-  top: 56svh;
+  top: 67svh;
   right: var(--pad);
   left: var(--pad);
 }
@@ -438,17 +441,11 @@ ul {
   will-change: transform;
 }
 
-/* Rune names are short: one line each, so the stacked labels never collide. */
-.rune-callouts .callout__label {
-  max-width: none;
-  white-space: nowrap;
-}
-
 .callout__name {
   display: block;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 22px;
 }
 
 .callout__sub {

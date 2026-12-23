@@ -1,40 +1,44 @@
-import { useFrame } from "@react-three/fiber"
-import { useMemo, useRef } from "react"
+import { useFrame, useThree } from "@react-three/fiber"
+import { useEffect, useMemo, useRef } from "react"
 import { Box3, Euler, Group, MathUtils, Mesh, Quaternion, Vector3, type Object3D } from "three"
 import { sequence, writeCallout } from "../app/sequence"
 import { FOCUS_PARTS, focusText } from "../app/timeline"
-import { PHONE } from "../data/copy/projects"
-import { dim, dimmables, dress, type Dimmable } from "./look"
-import { Model, type RigProps } from "./Model"
-import { useWarm } from "./Warmup"
-import { box, group } from "./parts"
-import { rig, toScreen } from "./rig"
+import { dimmables, dress, light, setStudio, type Dimmable } from "./look"
+import { PODIUM, rig, toScreen } from "./rig"
+import { loadPages, writeScreen } from "./screen"
+import { buildStudio } from "./studio"
 
-// Every part the file may have; missing ones are skipped. Depth order comes from the file itself.
-const NAMES = ["back", "board", "battery", "camera", "frame", "screen", "glass"]
-const GAP = 0.3
-
-function placeholder() {
-  return group(
-    ...["back", "board", "battery", "frame", "screen", "glass"].map((name, i) =>
-      box(name, [0.72, 1.5, 0.02], [0, 0, (i - 2.5) * 0.025]),
-    ),
-  )
+/**
+ * How the phone comes apart: how far each part travels along the depth axis, and the slice of the
+ * explode it moves in. The covers go first, what they were holding follows.
+ */
+const TRAVEL: Record<string, [distance: number, from: number, to: number]> = {
+  glass: [1.02, 0, 0.6],
+  screen: [0.7, 0.12, 0.72],
+  frame: [0.3, 0.3, 0.85],
+  board: [-0.08, 0.4, 1],
+  battery: [-0.3, 0.34, 0.94],
+  camera: [-0.42, 0.28, 0.9],
+  screw: [-0.62, 0.2, 0.8],
+  coil: [-0.82, 0.12, 0.72],
+  back: [-1.12, 0, 0.6],
 }
+/** Inside parts are not drawn while the phone is closed. */
+const INSIDE = new Set(["board", "battery", "camera", "screw", "coil"])
 
-// Hero: upright, turned away a little; exploded: tipped back and turned, a 3/4 view where the layers stack upward.
-const EXPLODED = new Quaternion().setFromEuler(new Euler(-0.95, 0.62, 0.12))
-const FRONT = new Quaternion()
 const euler = new Euler()
 const q = new Quaternion()
-const facing = new Quaternion()
+const undo = new Quaternion()
+const pose = new Quaternion()
+const goal = new Vector3()
+const goalQ = new Quaternion()
 const p = new Vector3()
 const anchor: [number, number] = [0, 0]
-let marked = false
+const HOME = new Quaternion()
 
 /**
  * The front-most vertex of `object` nearest to (x, y) in root space: the dot always sits on the part,
- * even for L-shaped boards whose bounding box is half empty. Runs once per part at setup.
+ * even for the L-shaped board whose bounding box is half empty. Runs once per part at setup.
  */
 function onSurface(object: Object3D, x: number, y: number) {
   const best = new Vector3()
@@ -58,105 +62,129 @@ function onSurface(object: Object3D, x: number, y: number) {
 type Part = {
   object: Object3D
   rest: Vector3
-  offset: number
+  travel: [number, number, number]
+  inside: boolean
+  screw: boolean
   topic: number
-  /** Callout anchor and center, in the part's own space. */
+  /** Callout anchor in the part's own space; center relative to its origin, in the phone's space. */
   dot: Vector3
   center: Vector3
   dims: Dimmable[]
-  restQ: Quaternion
-  /** Size in the face plane, for the camera to frame it when in focus. */
+  velocity: Vector3
+  /** Heavier parts answer slower: spring frequency, rad/s. */
+  pull: number
   width: number
   height: number
 }
 
-function PhoneRig({ root }: RigProps) {
+/** A damped spring step: parts have weight, so a fast scroll makes them trail and settle. */
+function spring(position: Vector3, velocity: Vector3, target: Vector3, w: number, dt: number) {
+  const n = Math.ceil(dt / 0.008)
+  const h = dt / n
+  for (let i = 0; i < n; i++) {
+    velocity.addScaledVector(p.subVectors(target, position), w * w * h).multiplyScalar(Math.exp(-2 * 0.82 * w * h))
+    position.addScaledVector(velocity, h)
+  }
+}
+
+export default function PhoneScene({ root }: { root: Object3D }) {
   const outer = useRef<Group>(null)
+  const gl = useThree((s) => s.gl)
   const parts = useMemo(() => {
     dress(root)
     root.updateMatrixWorld(true)
-    const found = NAMES.flatMap((name) => {
-      const object = root.getObjectByName(name)
-      return object ? [object] : []
-    })
-    const order = [...found].sort((a, b) => a.position.z - b.position.z)
-    return found.map((object): Part => {
+    return root.children.flatMap((object): Part[] => {
+      const key = object.name.split("_")[0]
+      const travel = TRAVEL[key]
+      if (!travel) return []
       const b = new Box3().setFromObject(object)
       const c = b.getCenter(new Vector3())
       const s = b.getSize(new Vector3())
-      return {
+      return [{
         object,
         rest: object.position.clone(),
-        offset: (order.indexOf(object) - (order.length - 1) / 2) * GAP,
-        topic: FOCUS_PARTS.indexOf(object.name as (typeof FOCUS_PARTS)[number]),
-        // Front face, right of center: the side the label sits on.
+        travel,
+        inside: INSIDE.has(key),
+        screw: key === "screw",
+        topic: FOCUS_PARTS.indexOf(key as (typeof FOCUS_PARTS)[number]),
         // Near the right edge, so the leader to the label column stays short.
         dot: object.worldToLocal(onSurface(object, c.x + s.x * 0.4, c.y + s.y * 0.15)),
-        center: object.worldToLocal(c.clone()),
+        center: c.clone().sub(object.position),
         dims: dimmables(object),
-        restQ: object.quaternion.clone(),
+        velocity: new Vector3(),
+        pull: key === "screw" ? 15 : key === "battery" || key === "frame" ? 9 : 11.5,
         width: s.x,
         height: s.y,
-      }
+      }]
     })
   }, [root])
 
-  useWarm(root)
-  useFrame(({ camera, size, clock }) => {
+  useEffect(() => {
+    const studio = buildStudio(gl)
+    setStudio(root, studio.texture)
+    return () => {
+      setStudio(root, null)
+      studio.dispose()
+    }
+  }, [gl, root])
+
+  useFrame(({ camera, size, clock }, delta) => {
     const g = outer.current
     if (!g) return
-    if (!marked) {
-      marked = true
-      performance.mark("3d-phone")
-      // After this frame is on screen, swap the still for the canvas.
-      requestAnimationFrame(() => document.querySelector(".seq")?.classList.add("is-live"))
-    }
     const f = rig.frame
-    let fsum = 0
-    for (const w of f.focus) fsum += w
+    const dt = Math.min(delta, 0.05)
+    if (rig.p > 0.2) loadPages(gl)
+    writeScreen(f.app, f.scroll)
 
-    // Turn toward the viewer through the hero, with a slow idle sway that stops once it comes apart.
-    const sway = Math.sin(clock.elapsedTime * 0.45) * 0.05 * (1 - f.tilt)
-    q.setFromEuler(euler.set(0.04, -0.55 + 0.4 * f.heroTurn + sway, 0))
-    q.slerp(EXPLODED, f.tilt)
-    q.slerp(FRONT, f.front)
-    g.visible = f.runeOut < 0.99
+    // Alive while it waits: a slow sway in the hero, and a slight lean toward the pointer.
+    const idle = rig.pinned ? 0 : Math.sin(clock.elapsedTime * 0.5) * 0.045 * Math.max(0, 1 - rig.p * 20)
+    const lean = 1 - 0.7 * f.focused
+    q.setFromEuler(euler.set(f.pitch + rig.py * 0.05 * lean, f.yaw + idle + rig.px * 0.09 * lean, f.roll))
     g.quaternion.copy(q)
-    g.position.set(0, 0.1 * f.recede, -1.4 * f.recede)
+    // With a part on stage the rest of the phone waits behind it, in the dark.
+    g.position.set(0.25 * f.focused, 0, -1.5 * f.focused)
     g.updateMatrixWorld()
+    undo.copy(q).invert()
 
-    rig.focus.set(0, 0, 0)
-    rig.focusW = 0
-    rig.focusH = 0
-    // The part in focus turns to face the viewer: undo the phone's own rotation.
-    facing.copy(q).invert()
+    rig.focusW = rig.focusH = 0
+    rig.over = null
+    const env = (0.3 + 0.7 * rig.power) * (1 + 0.3 * f.explode)
+    const glow = MathUtils.smoothstep(rig.power, 0.45, 1)
     for (const part of parts) {
+      const { object, travel } = part
       const w = part.topic >= 0 ? f.focus[part.topic] : 0
-      // The focused part slides out toward the label side and a little forward.
-      part.object.position.set(
-        part.rest.x + 0.85 * w,
-        part.rest.y,
-        part.rest.z + part.offset * f.explode + 0.15 * w,
-      )
-      part.object.quaternion.copy(part.restQ)
-      if (w > 0) part.object.quaternion.slerp(facing, 0.7 * w)
-      const lit = MathUtils.clamp(1 - fsum + w, 0, 1)
-      // Parts out of focus disappear entirely: one thing on screen at a time.
-      part.object.visible = lit > 0.01
-      dim(part.dims, (0.1 + 0.9 * lit + 0.25 * w) * (1 - 0.6 * f.recede) * (1 - 0.9 * f.runeOut))
+      const e = MathUtils.smoothstep(f.explode, travel[1], travel[2])
+      goal.copy(part.rest)
+      goal.z += travel[0] * e
+      if (part.screw) goalQ.setFromAxisAngle(p.set(0, 0, 1), -e * 9)
+      else goalQ.copy(HOME)
       if (w > 0) {
-        part.object.updateMatrixWorld()
-        rig.focus.addScaledVector(part.object.localToWorld(p.copy(part.center)), w)
+        // On stage: in front of everything, nearly square to the viewer, turning slowly as you scroll.
+        pose.setFromEuler(euler.set(0.06, -0.3 + (part.topic === 0 ? 0.42 : 0.24) * f.drift, 0)).premultiply(undo)
+        goalQ.slerp(pose, w)
+        p.copy(PODIUM).sub(g.position).applyQuaternion(undo)
+        p.sub(goal2.copy(part.center).applyQuaternion(goalQ))
+        goal.lerp(p, w)
         rig.focusW += part.width * w
         rig.focusH += part.height * w
+        if (part.topic === 0) rig.over = object
       }
+      if (rig.pinned) {
+        object.position.copy(goal)
+        object.quaternion.copy(goalQ)
+        part.velocity.set(0, 0, 0)
+      } else {
+        spring(object.position, part.velocity, goal, part.pull, dt)
+        object.quaternion.slerp(goalQ, 1 - Math.exp(-10 * dt))
+      }
+      object.visible = !part.inside || f.explode > 0 || object.position.distanceToSquared(part.rest) > 1e-5
+      const lit = MathUtils.lerp(1 + 0.35 * w, rig.dof ? 0.2 : 0.05, MathUtils.clamp(f.focused - w, 0, 1))
+      light(part.dims, lit, env, glow)
     }
-    if (fsum > 0.001) {
-      rig.focus.divideScalar(fsum)
-      rig.focusW /= fsum
-      rig.focusH /= fsum
+    if (f.focused > 0.001) {
+      rig.focusW /= f.focused
+      rig.focusH /= f.focused
     }
-    rig.screen.set(0, 0, 0.07).applyMatrix4(g.matrixWorld)
 
     // One callout per focused part: dot on the part, label in the side column.
     const W = size.width
@@ -173,9 +201,8 @@ function PhoneRig({ root }: RigProps) {
       part.object.updateMatrixWorld()
       toScreen(part.object.localToWorld(p.copy(part.dot)), camera, W, H, anchor)
       const [ax, ay] = anchor
-      // Like the rune: a short, level leader to a label column at the right of the part.
-      if (rig.mobile) writeCallout(el, ax, ay, W * 0.66, MathUtils.clamp(ay, H * 0.12, H * 0.5), o)
-      else writeCallout(el, ax, ay, W * 0.6, MathUtils.clamp(ay, H * 0.24, H * 0.58), o)
+      if (rig.mobile) writeCallout(el, ax, ay, W * 0.67, MathUtils.clamp(ay, H * 0.16, H * 0.54), o)
+      else writeCallout(el, ax, ay, W * 0.6, MathUtils.clamp(ay, H * 0.24, H * 0.56), o)
     }
   })
 
@@ -185,7 +212,4 @@ function PhoneRig({ root }: RigProps) {
     </group>
   )
 }
-
-export default function PhoneScene() {
-  return <Model url={PHONE.model} placeholder={placeholder} Rig={PhoneRig} />
-}
+const goal2 = new Vector3()

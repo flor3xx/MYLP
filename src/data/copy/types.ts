@@ -1,8 +1,5 @@
 export type Language = "it" | "en"
 
-/** One short label of an exploded drawing. */
-export type Callout = { name: string; sub?: string }
-
 export type Project = {
   slug: string
   title: string
@@ -10,11 +7,12 @@ export type Project = {
   tech: readonly string[]
   url: string
   cta: string
-  /** Rune / book callouts shown in the 3D, if any. */
-  callouts: readonly Callout[]
-  /** Fallback still of the project's 3D object. */
+  /** What Nicolò did on it, if worth listing. */
+  roles: readonly string[]
+  /** Fallback still: the phone showing the project. */
   still: string
-  model: string
+  /** Tall capture of the site, scrolled on the phone's display. */
+  screen: string
 }
 
 export type Translation = {
