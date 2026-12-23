@@ -7,7 +7,7 @@ const base = {
     title: "Lucio Mior",
     url: "https://luciomior.eu",
     tech: ["React", "Vite", "Tailwind"],
-    still: "/media/book-open.webp",
+    still: "/media/phone-luciomior.webp",
     roles: [],
     screen: "/media/luciomior-screen.jpg",
   },
@@ -16,7 +16,7 @@ const base = {
     title: "Arcanorda",
     url: "https://arcanorda.arcanorda-info.workers.dev/",
     tech: ["Preact", "three.js", "Supabase"],
-    still: "/media/rune-shattered.webp",
+    still: "/media/phone-arcanorda.webp",
     screen: "/media/arcanorda-screen.jpg",
   },
 } as const
@@ -49,5 +49,6 @@ export const projects: Record<Language, Translation["projects"]> = {
 export const PHONE = {
   model: "/models/phone.glb",
   assembled: "/media/phone-assembled.webp",
+  lit: "/media/phone-lit.webp",
   exploded: "/media/phone-exploded.webp",
 } as const

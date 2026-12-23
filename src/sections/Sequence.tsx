@@ -63,7 +63,7 @@ export default function Sequence({ copy, children }: { copy: Translation; childr
             ref={beat("still")}
             src={PHONE.assembled}
             alt=""
-            width={720}
+            width={1440}
             height={900}
             fetchPriority="high"
             decoding="async"

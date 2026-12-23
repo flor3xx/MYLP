@@ -101,6 +101,9 @@ export function Director() {
     rig.mobile = size.width < 900
     const V = rig.mobile ? MOBILE : DESKTOP
     MOBILE.hero.fh = size.height <= 700 ? 0.37 : 0.43
+    // Short phones: a smaller phone leaves room for the project text under it.
+    MOBILE.front.fh = size.height <= 600 ? 0.43 : size.height <= 760 ? 0.49 : 0.53
+    MOBILE.front.fy = size.height <= 600 ? 0.255 : size.height <= 760 ? 0.295 : 0.335
     // Frame the part in focus by its own bounds: a small board fills as much of the screen as the glass.
     V.focus.w = Math.max(0.3, rig.focusW * 1.06)
     V.focus.h = Math.max(0.3, rig.focusH * 1.06)

@@ -231,14 +231,20 @@ ul {
   pointer-events: none;
 }
 
-/* Hero still, framed like the 3D hero phone (720x900 capture, phone 66% of its height). */
+/* Hero still, laid pixel for pixel over the first 3D frame (p=0, power=0). The file holds two 720x900
+   captures side by side, phone framing on the left and desktop on the right, because the camera sees the
+   two from different angles. Numbers follow MOBILE.hero / DESKTOP.hero in Director.tsx:
+   height = fh / captured share, top = fy - 0.52 * height. */
 .seq__still {
   position: absolute;
-  top: 22.9svh;
+  top: 26.75svh;
   left: 50%;
   width: auto;
   max-width: none;
-  height: 63.6svh;
+  height: 56.25svh;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: left;
   transform: translateX(-50%);
   transition: opacity 400ms ease;
 }
@@ -257,10 +263,13 @@ ul {
 }
 
 @media (min-width: 900px) {
+  /* Narrower than about 7:6 the camera fits the phone by width instead of height. */
   .seq__still {
-    top: 0;
+    --still: min(100svh, 86.7vw);
+    top: calc(52svh - 0.52 * var(--still));
     left: 70%;
-    height: 100svh;
+    height: var(--still);
+    object-position: right;
   }
 }
 
@@ -302,8 +311,8 @@ ul {
 /* Short phones: a smaller phone (same framing as MOBILE.hero in Director.tsx) and a tighter foot. */
 @media (max-width: 899px) and (max-height: 700px) {
   .seq__still {
-    top: 27.7svh;
-    height: 54.5svh;
+    top: 30.8svh;
+    height: 48.4svh;
   }
 
   .beat--hero {
@@ -317,6 +326,31 @@ ul {
   .beat--hero .lead {
     font-size: 15px;
     line-height: 1.4;
+  }
+
+  /* The project text is the tallest block over the stage: keep it under the phone. */
+  .beat--project {
+    bottom: 16px;
+    gap: 6px;
+  }
+
+  .beat--project .h2 {
+    font-size: 28px;
+  }
+
+  .beat--project .lead,
+  .beat--project .roles {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .beat--project .h2 + .lead {
+    margin-top: 0;
+  }
+
+  .beat--project .btn {
+    height: 44px;
+    margin-top: 4px;
   }
 }
 
@@ -365,6 +399,11 @@ ul {
     padding-block: 0;
   }
 
+  /* "SMONTATO E" is 5.3 times the font size: the column must hold it, or the headline climbs into the nav. */
+  .beat--hero .h1 {
+    font-size: clamp(44px, calc((min(46vw, 640px) - 2 * var(--pad)) / 5.3), 96px);
+  }
+
   .beat--caption {
     top: 50%;
     left: 60%;
@@ -387,7 +426,7 @@ ul {
     right: auto;
     bottom: auto;
     left: 62%;
-    max-width: 380px;
+    max-width: min(380px, 38vw - 32px);
   }
 
   .beat--project {
@@ -395,8 +434,15 @@ ul {
     right: auto;
     bottom: auto;
     left: 62%;
-    max-width: 420px;
+    max-width: min(420px, 38vw - 32px);
     transform: translateY(-50%);
+  }
+}
+
+/* The narrowest phones: the longest one-word label must still fit right of the part. */
+@media (max-width: 359px) {
+  .callout .callout__name {
+    font-size: 15px;
   }
 }
 
@@ -461,42 +507,55 @@ ul {
   padding-block: 72px;
 }
 
+/* Method: one full-width row per step, the verb set as large as a headline, thin rules between. */
+.method .h2,
+#progetti-title {
+  font-size: clamp(34px, 9vw, 64px);
+}
+
 .steps {
-  display: grid;
-  gap: 28px;
-  margin-top: 32px;
+  margin-top: 40px;
   padding: 0;
   list-style: none;
 }
 
 .steps li {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 28px;
+  border-top: 1px solid var(--trace);
 }
 
 .steps__n {
   color: var(--mist);
-  font-size: 16px;
   font-weight: 500;
-  line-height: 1.4;
+}
+
+.steps .h3 {
+  font-size: clamp(52px, 16vw, 144px);
+  line-height: 0.9;
 }
 
 .steps p {
   grid-column: 2;
-  margin-top: 6px;
+  max-width: 34em;
+  margin-top: 14px;
   color: var(--mist);
 }
 
+/* Contact: the address is the headline, sized to the column it sits in. */
 .contact__inner {
+  container-type: inline-size;
   padding-top: 40px;
   border-top: 1px solid var(--trace);
 }
 
 .email {
-  margin-top: 16px;
-  font-size: clamp(30px, 9vw, 72px);
+  margin-block: 32px;
+  font-size: 12cqi;
   line-height: 1;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .email a {
@@ -505,14 +564,23 @@ ul {
   text-decoration: none;
 }
 
-.contact .btn {
-  margin-top: 32px;
+.email a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
 }
 
 .contact__links {
   display: flex;
   gap: 32px;
-  margin-top: 20px;
 }
 
 .foot {
@@ -526,63 +594,181 @@ ul {
     padding-block: 128px;
   }
 
+  .method .h2 + .lead {
+    font-size: 20px;
+  }
+
   .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 48px;
-    max-width: 1100px;
-    margin-top: 56px;
+    margin-top: 72px;
+  }
+
+  .steps li {
+    grid-template-columns: 64px minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 32px;
+    padding-block: 48px;
+  }
+
+  .steps p {
+    grid-column: 3;
+    margin-top: 0;
+  }
+
+  .contact .lead {
+    font-size: 20px;
   }
 }
 
-/* Fallback: the same story as a plain page with stills of the 3D. */
+/* The three parts of a step come together as it enters: the take-apart story, once more, quietly.
+   Without scroll timelines or with reduced motion everything is simply in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .steps .h3,
+    .steps p {
+      animation: rebuild linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .steps .h3 {
+      --from: -32px;
+    }
+
+    .steps p {
+      --from: 32px;
+    }
+
+    .method {
+      overflow-x: clip;
+    }
+  }
+}
+
+@keyframes rebuild {
+  from {
+    opacity: 0.2;
+    transform: translateX(var(--from));
+  }
+}
+
+/* Fallback: the same story as a plain page with large stills of the 3D. */
 .hero-still {
-  padding-top: 96px;
+  padding-block: 88px 56px;
 }
 
 .hero-still .wrap,
-.split > div {
+.project-still {
   display: grid;
-  gap: 20px;
+  gap: 32px;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
   justify-items: start;
 }
 
+.stack .btn {
+  margin-top: 8px;
+}
+
+/* The captures are 4:5 with air on both sides: crop to the phone so it can be large. */
 .shot {
-  width: min(100%, 420px);
+  width: auto;
+  max-width: 100%;
+  height: min(140vw, 84svh, 760px);
+  aspect-ratio: 11 / 20;
+  object-fit: cover;
+  justify-self: center;
+}
+
+.inside {
+  display: grid;
+  gap: 32px;
+}
+
+.inside__shot {
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
 }
 
 .list {
-  display: grid;
-  gap: 24px;
-  margin-top: 28px;
   padding: 0;
   list-style: none;
 }
 
+.list li {
+  padding-block: 20px;
+  border-top: 1px solid var(--trace);
+}
+
 .list p {
-  margin-top: 6px;
+  max-width: 34em;
+  margin-top: 8px;
   color: var(--mist);
 }
 
-.split {
-  display: grid;
-  gap: 28px;
-}
-
 .project-still {
-  margin-top: 48px;
+  padding-top: 56px;
 }
 
 @media (min-width: 900px) {
-  .hero-still .wrap,
-  .split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .hero-still {
+    display: grid;
     align-items: center;
-    column-gap: 64px;
+    min-height: 100svh;
+    padding-block: 96px 32px;
+  }
+
+  .hero-still .wrap {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 40px 64px;
+  }
+
+  .hero-still .h1 {
+    align-self: end;
+  }
+
+  .hero-still .stack {
+    grid-column: 1;
+    align-self: start;
   }
 
   .hero-still .shot {
-    grid-row: 1 / span 4;
     grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .inside {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-content: start;
+    column-gap: 64px;
+  }
+
+  .inside .h2 {
+    grid-column: 1 / -1;
+  }
+
+  .inside__shot {
+    max-width: none;
+    align-self: center;
+  }
+
+  .project-still {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 64px;
+    padding-top: 96px;
+  }
+
+  .project-still:nth-of-type(even) .shot {
+    order: 1;
+  }
+
+  .project-still .h2 {
+    font-size: clamp(64px, 8vw, 120px);
   }
 }
 
@@ -620,8 +806,8 @@ button {
 
 /* Short, wide screens: the headline column must fit between nav and bottom edge. */
 @media (min-width: 900px) and (max-height: 760px) {
-  .h1 {
-    font-size: clamp(44px, 10svh, 76px);
+  .beat--hero .h1 {
+    font-size: clamp(44px, min(10svh, (min(46vw, 640px) - 2 * var(--pad)) / 5.3), 76px);
   }
 
   .beat--hero {
