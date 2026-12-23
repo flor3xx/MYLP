@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace, TextureLoader, type MeshStandardMaterial, type Texture, type WebGLRenderer } from "three"
+import { hero } from "../data/copy/hero"
 import { projects } from "../data/copy/projects"
 
 /** Visible part of the display, height over width: matches the active area in art/phone-v3/build.py. */
@@ -11,14 +12,30 @@ function setup(t: Texture) {
   return t
 }
 
-/** The phone shows a miniature of this very page's hero: nav, capital headline, lead, ink button. */
+/** Greedy word wrap at the current font. */
+function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = []
+  let line = ""
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word
+    if (line && g.measureText(next).width > width) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  return [...lines, line]
+}
+
+/** The phone shows a miniature of this very page's hero, in the page's language. */
 function heroPage() {
   const c = document.createElement("canvas")
   c.width = 780
   c.height = Math.round(780 * ASPECT)
   const g = c.getContext("2d")!
   g.scale(780 / 512, 780 / 512)
+  const t = setup(new CanvasTexture(c))
   const draw = () => {
+    const { title, lead, contactCta } = hero[document.documentElement.lang === "en" ? "en" : "it"]
     g.fillStyle = "#070b14"
     g.fillRect(0, 0, 512, 1100)
     g.textBaseline = "alphabetic"
@@ -34,27 +51,25 @@ function heroPage() {
     g.scale(0.7, 1)
     g.fillStyle = "#e8f0ff"
     g.font = "700 86px Archivo, sans-serif"
-    ;["IL TUO SITO,", "SMONTATO E", "COSTRUITO", "MEGLIO."].forEach((line, i) => g.fillText(line, 28 / 0.7, 246 + i * 82))
+    wrap(g, title.toUpperCase(), 452 / 0.7).forEach((line, i) => g.fillText(line, 28 / 0.7, 246 + i * 82))
     g.restore()
     g.fillStyle = "#8c9ab3"
     g.font = "400 19px Archivo, system-ui, sans-serif"
-    g.fillText("Sono Nicolò, sviluppatore.", 30, 830)
-    g.fillText("Siti, web app e 3D per il tuo telefono.", 30, 858)
+    const lines = wrap(g, lead, 440)
+    lines.forEach((line, i) => g.fillText(line, 30, 868 + (i - lines.length + 1) * 28))
+    g.font = "600 19px Archivo, system-ui, sans-serif"
     g.fillStyle = "#e8f0ff"
     g.beginPath()
-    g.roundRect(30, 900, 210, 54, 5)
+    g.roundRect(30, 900, g.measureText(contactCta).width + 44, 54, 5)
     g.fill()
     g.fillStyle = "#070b14"
-    g.font = "600 19px Archivo, system-ui, sans-serif"
-    g.fillText("Mandami due righe", 52, 934)
+    g.fillText(contactCta, 52, 934)
+    t.needsUpdate = true
   }
   draw()
-  const t = setup(new CanvasTexture(c))
-  // Again once Archivo has loaded, so the text never stays in a fallback face.
-  document.fonts?.load("700 40px Archivo").then(() => {
-    draw()
-    t.needsUpdate = true
-  }, () => {})
+  // Again once Archivo has loaded, and whenever App switches `<html lang>`. The canvas lives as long as the page.
+  document.fonts?.load("700 40px Archivo").then(draw, () => {})
+  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ["lang"] })
   return t
 }
 

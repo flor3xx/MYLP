@@ -3,13 +3,16 @@
 ## What this project is
 
 - Personal landing page for **Nicolò Florean**, a developer who builds landing pages,
-  websites, web apps, and 3D & motion work. Branch `redesign-3d` turns it into a
+  websites, web apps, and 3D & motion work. It is a
   scroll-driven 3D page with a small portfolio of real projects.
 - Stack: **Vite 8 + React 19 + TypeScript 6**, `oxlint`, plain CSS. 3D: `three`,
   `@react-three/fiber` (no drei: the GLTF loader and meshopt decoder come from `three/addons`). Smooth scroll: `lenis` (3D path only). Analytics: `@vercel/analytics`. No router, backend, or CMS.
-- One pinned scroll sequence (`#top`, `sections/Sequence.tsx`): hero, the phone exploding,
-  four focused parts (services), the phone reassembling, the book (Lucio Mior) and the rune
-  (Arcanorda) coming out of it. Then two quiet sections: `#metodo` Method, `#contatti` Contact.
+- One pinned scroll sequence (`#top`, `sections/Sequence.tsx`) with one 3D object, the phone:
+  lights come up in the hero, a turn past the lenses, a cascade explode with screws and
+  charging coil, four focused parts (glass, screen, board, battery = services), each on a
+  "podium" in front of the dark, blurred rest, reassembly, Lucio Mior's site scrolling on the
+  display, a full spin, Arcanorda's site scrolling, the phone leans back. Then two quiet
+  sections: `#metodo` Method, `#contatti` Contact.
 - Visual direction: **B v2 "Esploso tecnico notturno"** (`docs/design-direction-B.md`),
   tokens and type in `src/styles/base.css`.
 - Deploy target is **Vercel**, configured entirely by `vercel.json`.
@@ -39,26 +42,39 @@ npm run preview   # serves the production build locally
   (`saveData`, `deviceMemory <= 2`, `hardwareConcurrency <= 2`; 4-core phones get 3D).
   `?mode=full3d|fallback` forces a path for QA.
 - Timeline: `src/app/timeline.ts` is a pure function of scroll progress (0..1) shared by the
-  DOM and the 3D: phase windows, beat opacities, focus weights. `src/app/sequence.ts` measures
-  the 900svh track on resize, writes `progress` and the beat opacities on scroll (main bundle),
-  and holds the callout DOM registry plus `writeCallout`/`writeColumn`. No React state per frame.
+  DOM and the 3D: phone attitude tracks, explode, focus weights, what the display shows, beat
+  opacities. `src/app/sequence.ts` measures the 1200svh track on resize, reads `progress` and
+  writes the beat opacities on scroll (main bundle), and holds the callout DOM registry plus
+  `writeCallout`. No React state per frame.
 - Load path: `index.html` preloads `/media/phone-assembled.webp` (high priority) and
-  `/models/phone.glb` (low priority) on the 3D path only. The still sits in the hero stage, framed
-  like the 3D phone, and fades out once the phone rig has drawn its first frame (`.seq.is-live`).
-  Book and rune GLBs load only past progress 0.35. `Warmup` draws each model once more (and in its
-  dimmed state) a few frames after it appears, one model at a time, so no shader stalls later.
-- `src/three/` (lazy chunk): `Experience` (Canvas in the sticky stage, Lenis, a studio environment
-  of light panels prefiltered with `PMREMGenerator`, no HDR download), `Director` (damps progress, samples the timeline, frames
-  the camera per phase with mobile/desktop views), `PhoneScene` (parts by node name; missing
-  parts skipped; explode by depth order; focused part slides out, turns to the viewer, others
-  dim; writes the topic callout), `BookScene`, `RuneScene` (writes the rune callouts), `look.ts`
-  (keeps GLB PBR materials, patches glass/screen/book/rune and a few metals; per-part dimming),
-  `Model` (`useLoader(GLTFLoader)` with the bundled meshopt decoder; HEAD check and placeholder
-  in dev only). A load error, a render crash or a lost WebGL context switches the page to the
-  fallback mode (`app/Boundary.tsx`, `App.tsx`).
-- Dev params: `?p=0.42` pins the progress, `?still` drops background and overlay to capture the
-  fallback stills (`/media/phone-assembled|phone-exploded|book-open|rune-shattered.webp`,
-  1440x900 viewport, 720x900 clip around the object, transparent, converted to WebP < 120KB).
+  `/models/phone.glb` (low priority) on the 3D path only. The still (lights low, framed like the
+  first canvas frame) sits in the hero stage and fades out once `Lens` has warmed up every
+  shader and drawn the phone (`.seq.is-live`). The project captures load only past progress 0.2.
+- `src/three/` (lazy chunk):
+  - `Experience`: Canvas in the sticky stage, Lenis, key and rim lights, the custom tone
+    mapping (declared in `Lens`).
+  - `Director`: damps progress, samples the timeline, brings the lights up, tracks the pointer
+    for the lean, frames the camera per phase with mobile/desktop views.
+  - `PhoneScene`: parts by node name (unknown names are skipped), springs, travel table, the
+    focused part on its podium while the others dim, the topic callouts.
+  - `Lens`: owns the render loop. Depth of field on desktop, shader warm-up, adaptive quality
+    that only steps down (depth of field, shadows, pixel ratio). Its tone mapping is a shoulder
+    that leaves colours under 0.76 untouched, so the night matches the CSS background.
+  - `studio.ts`: procedural photo studio environment prefiltered with `PMREMGenerator`, no HDR
+    download. `look.ts`: keeps GLB PBR materials, patches a few, per-part light. `screen.ts`:
+    display shader, pages sliding and scrolling. `rig.ts`: shared per-frame state.
+  - `Model`: `useLoader(GLTFLoader)` with the bundled meshopt decoder.
+  A load error, a render crash or a lost WebGL context switches the page to the fallback mode
+  (`app/Boundary.tsx`, `App.tsx`).
+- Dev params: `?p=0.42` pins the progress, `&power=0` keeps the lights low, `?still` (dev
+  server only) gives a transparent capture without background and overlay for the fallback
+  stills (`/media/phone-assembled|phone-lit|phone-exploded|phone-luciomior|phone-arcanorda.webp`,
+  1440x900 viewport, 720x900 clip around the phone, converted to WebP < 120KB), `?mode=` as above.
+- Phone model: `art/phone-v3/build.sh` rebuilds `public/models/phone.glb` (budget 1.5 MB):
+  `textures.html` drawn in Chromium, `build.py` in Blender 5.3 with AO bake, then gltf-transform
+  with meshopt and WebP. `preview.py` renders Cycles previews.
+- `public/media/{luciomior,arcanorda}-screen.jpg`: captures of the real sites, 780px wide, at
+  most 4096px tall, scrolled on the phone's display.
 - Fallback mode (`sections/Fallback.tsx`): no Canvas, no Lenis, no pinning: hero still, the four
   topics as a list, the two projects with their stills, then method and contact.
 - Copy: one module per area in `src/data/copy/` (`nav`, `hero`, `services` = the four
@@ -73,8 +89,12 @@ npm run preview   # serves the production build locally
 
 - One font family, Archivo (see `docs/design-direction-B.md`). Cyan only for the focus
   callout dot and line and the keyboard focus ring; the primary button is ink on night.
+- "Cinema da studio" (decided 2026-12-23): photographic light, reflections, shadows, depth of
+  field, camera moves and one light-up when the page opens are allowed. Cyan glows, decorative
+  gradients and particles are banned. The phone is dark titanium and unbranded.
 - Sentence case (the main headline is the only uppercase text), no eyebrows, no arrows in
-  buttons, no glows or gradients, no entrance animations; motion is scroll-driven.
+  buttons; apart from that light-up, no entrance animations; motion is scroll-driven (plus a
+  slight idle sway and pointer lean).
 - Never more than one callout set on screen; one idea at a time.
 - three / R3F must stay in the lazy chunk; never import them from a module
   the initial bundle reaches.
@@ -89,7 +109,7 @@ npm run preview   # serves the production build locally
 - Keep the page bilingual (IT/EN) and keep real links only.
 - 3D models, smooth scroll (Lenis) and Vercel Web Analytics are allowed.
   Do not add other third-party scripts. Do not add SPA rewrites to `vercel.json`.
-- Keep the site fast and accessible: the 3D path degrades to posters on weak devices.
+- Keep the site fast and accessible: the 3D path degrades to stills on weak devices.
 
 ## Deployment
 

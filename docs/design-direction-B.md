@@ -3,7 +3,11 @@
 Brief: landing di Nicolò Florean, sviluppatore di siti/web app/3D. Pubblico: piccole attività, professionisti, founder; arrivano da Instagram, da telefono. Compito: farsi scrivere una mail. Headline scelta: "Il tuo sito, smontato e costruito meglio."
 
 ## Idea
-Il linguaggio visivo è quello del **disegno esploso** (manuali di montaggio, tavole tecniche): gli oggetti si separano in strati e ogni strato ha una linea di richiamo con il suo nome. Le etichette non decorano: spiegano cosa faccio su ogni strato. Il 3D in pagina farà la stessa cosa dal vivo.
+Il linguaggio visivo è quello del **disegno esploso** (manuali di montaggio, tavole tecniche): gli oggetti si separano in strati e ogni strato ha una linea di richiamo con il suo nome. Le etichette non decorano: spiegano cosa faccio su ogni strato. Il 3D in pagina fa la stessa cosa dal vivo, con un solo oggetto: un telefono in titanio scuro, senza marchio.
+
+## Cinema da studio (deciso il 2026-12-23)
+- Ammessi: luce fotografica, riflessi, ombre, sfocatura di profondità, movimenti di camera e un'unica accensione delle luci all'apertura.
+- Vietati: aloni ciano, gradienti decorativi, particelle.
 
 ## Colore (v3)
 - Notte `#070B14` — fondo (blu inchiostro, non nero neutro)
@@ -23,10 +27,11 @@ Tolti: aloni/gradienti, griglia di fondo, blocchi colorati, ciano sui bottoni.
 - Niente Unbounded, niente Instrument Sans, niente monospace.
 
 ## Layout (v3, una sequenza fissata)
-- Uno stage a schermo intero resta fermo mentre si scorre (900svh). Margine 20 (mobile) / 64 (desktop).
-- Hero: headline in alto, telefono al centro, lead e bottone in basso (mobile); testo a sinistra, telefono a destra (desktop).
-- Il telefono si smonta; poi una parte alla volta (vetro, schermo, scheda, batteria) esce, si gira verso chi guarda e ha un solo richiamo: punto e linea ciano fino all'etichetta (sotto la parte su mobile, colonna a destra su desktop).
-- Si rimonta; il libro (Lucio Mior) esce dallo schermo chiuso e si apre; poi la runa (Arcanorda) esce intera e si frantuma, con i suoi quattro richiami.
+- Uno stage a schermo intero resta fermo mentre si scorre (1200svh). Margine 20 (mobile) / 64 (desktop).
+- Hero: le luci si accendono; headline in alto, telefono al centro, lead e bottone in basso (mobile); testo a sinistra, telefono a destra (desktop).
+- Il telefono gira passando davanti alle lenti, poi si smonta a cascata, viti e bobina di ricarica comprese.
+- Una parte alla volta (vetro, schermo, scheda, batteria) sale sul suo "podio", davanti al resto scuro e sfocato, con un solo richiamo: punto e linea ciano fino all'etichetta a destra; la frase sta nel blocco di testo.
+- Si rimonta; sullo schermo scorre il sito di Lucio Mior, giro completo, poi scorre il sito di Arcanorda (ruoli in una riga di testo); infine il telefono si inclina indietro.
 - Dopo: "Come lavoro" (3 passi) e Contatti, sezioni normali e quiete.
 
 ## Rimossi (tell da AI)

@@ -32,6 +32,7 @@ const undo = new Quaternion()
 const pose = new Quaternion()
 const goal = new Vector3()
 const goalQ = new Quaternion()
+const offset = new Vector3()
 const p = new Vector3()
 const anchor: [number, number] = [0, 0]
 const HOME = new Quaternion()
@@ -163,7 +164,7 @@ export default function PhoneScene({ root }: { root: Object3D }) {
         pose.setFromEuler(euler.set(0.06, -0.3 + (part.topic === 0 ? 0.42 : 0.24) * f.drift, 0)).premultiply(undo)
         goalQ.slerp(pose, w)
         p.copy(PODIUM).sub(g.position).applyQuaternion(undo)
-        p.sub(goal2.copy(part.center).applyQuaternion(goalQ))
+        p.sub(offset.copy(part.center).applyQuaternion(goalQ))
         goal.lerp(p, w)
         rig.focusW += part.width * w
         rig.focusH += part.height * w
@@ -212,4 +213,3 @@ export default function PhoneScene({ root }: { root: Object3D }) {
     </group>
   )
 }
-const goal2 = new Vector3()

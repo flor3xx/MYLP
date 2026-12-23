@@ -1,13 +1,10 @@
 # Design
 
-> **Status on `redesign-3d`:** the contact-sheet direction below is superseded and
-> kept only as history. The new visual direction is not chosen yet; the page ships
-> neutral placeholder styling (`src/styles/base.css`). Decisions already taken:
-> scroll-driven 3D scenes (three + R3F + drei, lazy-loaded) in five acts
-> (`#top`, `#cosa-faccio`, `#progetti`, `#metodo`, `#contatti`), GSAP ScrollTrigger +
-> Lenis for scroll, poster + CSS fallback on weak devices and under reduced motion,
-> Vercel Web Analytics, a real projects section. The customizer and its preferences
-> were removed, so every section below that mentions them no longer applies.
+> **Status:** the contact-sheet direction below is superseded and
+> kept only as history; the current direction is `docs/design-direction-B.md` (one scroll-driven
+> 3D phone, three + R3F, Lenis, stills fallback).
+> The customizer and its preferences were removed, so every section below that mentions them
+> no longer applies.
 
 Direction: **the contact sheet** — the page reads as an archive of small specimen
 frames in strict rows, with one display statement and one committed accent. Nothing

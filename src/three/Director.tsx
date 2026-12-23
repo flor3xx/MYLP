@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber"
 import { useEffect } from "react"
-import { MathUtils, Vector3 } from "three"
+import { Euler, MathUtils, Vector3, type DirectionalLight } from "three"
 import { sequence } from "../app/sequence"
 import { sample } from "../app/timeline"
 import { PODIUM, rig } from "./rig"
@@ -48,6 +48,7 @@ function mix(to: View, k: number) {
 }
 
 const target = new Vector3()
+const attitude = new Euler()
 /** Center of the lens module in the phone's own space (art/phone-v3/build.py). */
 const LENS = new Vector3(0.155, 0.53, -0.06)
 const DIR = new Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION))
@@ -56,6 +57,14 @@ const params = new URLSearchParams(location.search)
 const PINNED = Number.parseFloat(params.get("p") ?? "")
 const POWER = Number.parseFloat(params.get("power") ?? "1")
 rig.pinned = Number.isFinite(PINNED)
+
+const pointer = { x: 0, y: 0 }
+let since = 0
+/** True shortly after the canvas has replaced the still, so nobody misses the lights coming up. */
+function started(now: number) {
+  if (!since && document.querySelector(".seq.is-live")) since = now
+  return since > 0 && now - since > 0.35
+}
 
 /** Samples the timeline from the damped scroll progress, brings the lights up and places the camera. */
 export function Director() {
@@ -86,7 +95,7 @@ export function Director() {
     // The studio swings in as the lights come up, then keeps turning a little under each close-up.
     const up = 1 - (1 - rig.power) ** 3
     rig.studio.set(0, -1.9 * (1 - up) + 0.5 * f.drift * f.focused, 0)
-    const key = scene.getObjectByName("key") as (typeof scene & { intensity: number }) | undefined
+    const key = scene.getObjectByName("key") as DirectionalLight | undefined
     if (key) key.intensity = 1.5 * up
 
     rig.mobile = size.width < 900
@@ -102,7 +111,7 @@ export function Director() {
     mix(V.front, f.front)
 
     // The lens module moves with the phone, whose attitude this frame already knows.
-    rig.lens.copy(LENS).applyEuler(scene.rotation.clone().set(f.pitch, f.yaw, f.roll))
+    rig.lens.copy(LENS).applyEuler(attitude.set(f.pitch, f.yaw, f.roll))
     target.set(0, 0, 0).lerp(rig.lens, f.macro).lerp(PODIUM, f.focused)
     rig.target.copy(target)
 
@@ -118,12 +127,4 @@ export function Director() {
     camera.lookAt(target)
   }, -1)
   return null
-}
-
-const pointer = { x: 0, y: 0 }
-let since = 0
-/** True shortly after the canvas has replaced the still, so nobody misses the lights coming up. */
-function started(now: number) {
-  if (!since && document.querySelector(".seq.is-live")) since = now
-  return since > 0 && now - since > 0.35
 }
