@@ -31,3 +31,8 @@ dist-ssr
 
 # Local design review captures (regenerate with the QA script)
 docs/screens/
+
+# Phone model intermediates (regenerate with art/phone-v3/build.sh)
+art/phone-v3/tex/
+art/phone-v3/raw.glb
+art/phone-v3/phone.blend*
